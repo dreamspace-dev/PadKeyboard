@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import queue
 import threading
 import time
@@ -13,6 +14,16 @@ import keyboard
 from app_info import apply_window_icon
 from core.config_manager import ConfigError, ConfigManager, has_any_mapping
 from core.gamepad_engine import GamepadEngine, GamepadEngineError
+from core.logger import (
+    get_log_dir,
+    get_log_file_path,
+    get_logger,
+    handle_unhandled_exception,
+    install_exception_hooks,
+    log_app_stop,
+    log_error,
+    sanitize_log_text,
+)
 from core.scrcpy_manager import DeviceInfo, ScrcpyError, ScrcpyManager, build_scrcpy_args
 from i18n import set_language, t
 from theme import (
@@ -30,7 +41,7 @@ from theme import (
     get_fonts,
 )
 from ui.about_page import AboutPage
-from ui.dialogs import ConfirmDialog, NewGameDialog, RenameGameDialog
+from ui.dialogs import ConfirmDialog, ErrorReportDialog, NewGameDialog, RenameGameDialog
 from ui.help_dialog import HelpDialog
 from ui.home_page import HomePage
 from ui.mapping_page import MappingPage
@@ -107,6 +118,14 @@ class PadKeyboardApp(ctk.CTk):
 
         self.bind("<Return>", lambda _e: "break")
         self.bind("<space>", lambda _e: "break")
+
+        get_logger()
+        install_exception_hooks(
+            on_clean_stop=self._emergency_stop_controller,
+            on_unhandled_ui=lambda summary: self.enqueue_ui(
+                lambda s=summary: self._show_unhandled_error_dialog(s)
+            ),
+        )
 
         self._build_layout()
         self._show_home_page(animate=True)
@@ -1529,7 +1548,49 @@ class PadKeyboardApp(ctk.CTk):
             )
 
     def _show_error(self, text: str) -> None:
+        log_error(text)
         self.message_lbl.configure(text=text, text_color=COLORS["warning"])
+
+    def _emergency_stop_controller(self) -> None:
+        try:
+            self.engine.stop()
+        except Exception:
+            pass
+        try:
+            self.scrcpy.stop()
+        except Exception:
+            pass
+
+    def _show_unhandled_error_dialog(self, summary: str) -> None:
+        if self._closing:
+            return
+        self._controller_active = False
+        self._connecting = False
+        self._stop_connecting_pulse()
+        self._hide_overlay()
+        self._refresh_status_ui()
+
+        log_display = sanitize_log_text(str(get_log_file_path()))
+
+        def _open_logs() -> None:
+            d = get_log_dir()
+            d.mkdir(parents=True, exist_ok=True)
+            try:
+                os.startfile(str(d))  # type: ignore[attr-defined]
+            except Exception:
+                pass
+
+        ErrorReportDialog(
+            self,
+            fonts=self.fonts,
+            log_display_path=log_display,
+            summary=summary,
+            on_open_logs=_open_logs,
+            on_copy_diag=self.about_page._copy_diagnostics,
+        )
+
+    def report_callback_exception(self, exc: Any, val: Any, tb: Any) -> None:
+        handle_unhandled_exception(exc, val, tb, source="tk.callback")
 
     def _open_mapping_page(self) -> None:
         self._active_nav = "mapping"
@@ -1770,4 +1831,5 @@ class PadKeyboardApp(ctk.CTk):
         self._hide_overlay()
         self.engine.stop()
         self.scrcpy.stop()
+        log_app_stop()
         self.destroy()

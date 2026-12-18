@@ -505,3 +505,93 @@ class AddComboDialog(ctk.CTkToplevel):
         label = self.label_entry.get().strip() or " + ".join(selected)
         self.destroy()
         self.on_add(self._captured_key, selected, label)
+
+
+class ErrorReportDialog(ctk.CTkToplevel):
+    """Themed modal shown when an unhandled exception occurs."""
+
+    def __init__(
+        self,
+        parent: Any,
+        fonts: dict[str, tuple],
+        log_display_path: str,
+        summary: str,
+        on_open_logs: Callable[[], None],
+        on_copy_diag: Callable[[], None],
+    ) -> None:
+        super().__init__(parent)
+        self.title(t("err_dialog.title"))
+        self.resizable(False, False)
+        self.configure(fg_color=COLORS["background"])
+        self.transient(parent)
+        self.grab_set()
+
+        pad = SPACE_3
+        btn_row = ctk.CTkFrame(self, fg_color="transparent")
+        btn_row.pack(side="bottom", fill="x", padx=pad, pady=(SPACE_2, pad))
+
+        ctk.CTkButton(
+            btn_row,
+            text=t("err_dialog.open_logs"),
+            width=128,
+            height=34,
+            corner_radius=CORNER_RADIUS,
+            fg_color=COLORS["surface"],
+            hover_color=COLORS["surface_hover"],
+            border_width=1,
+            border_color=COLORS["border"],
+            text_color=COLORS["text"],
+            font=fonts["small"],
+            command=on_open_logs,
+        ).pack(side="left", padx=(0, SPACE_1))
+
+        ctk.CTkButton(
+            btn_row,
+            text=t("err_dialog.copy_diag"),
+            width=140,
+            height=34,
+            corner_radius=CORNER_RADIUS,
+            fg_color=COLORS["surface"],
+            hover_color=COLORS["surface_hover"],
+            border_width=1,
+            border_color=COLORS["border"],
+            text_color=COLORS["text"],
+            font=fonts["small"],
+            command=on_copy_diag,
+        ).pack(side="left")
+
+        ctk.CTkButton(
+            btn_row,
+            text=t("action.got_it"),
+            width=96,
+            height=34,
+            corner_radius=CORNER_RADIUS,
+            fg_color=COLORS["accent"],
+            hover_color=COLORS["accent_hover"],
+            text_color=COLORS["on_accent"],
+            font=fonts["body_bold"],
+            command=self.destroy,
+        ).pack(side="right")
+
+        content = ctk.CTkFrame(self, fg_color="transparent")
+        content.pack(side="top", fill="both", expand=True, padx=pad, pady=(pad, 0))
+
+        ctk.CTkLabel(
+            content,
+            text=t("err_dialog.heading"),
+            font=fonts["body_bold"],
+            text_color=COLORS["danger"],
+            anchor="w",
+        ).pack(fill="x", pady=(0, SPACE_1))
+
+        ctk.CTkLabel(
+            content,
+            text=t("err_dialog.body", log_path=log_display_path, summary=summary),
+            font=fonts["body"],
+            text_color=COLORS["text"],
+            anchor="w",
+            justify="left",
+            wraplength=420,
+        ).pack(fill="x")
+
+        _fit_and_center_modal(self, parent, min_width=460)

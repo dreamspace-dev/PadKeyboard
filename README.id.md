@@ -49,7 +49,7 @@ PadKeyboard mengubah keyboard laptop Windows menjadi kontroler virtual Xbox 360 
 1. Pasang dependensi Python (`customtkinter`, `vgamepad`, `keyboard`, `pillow`, `pyinstaller`).
 2. Unduh biner vendor sesuai panduan di [vendor/README.md](vendor/README.md).
 3. Jalankan `.\build.ps1` dari folder utama repositori untuk menghasilkan `dist\PadKeyboard\PadKeyboard.exe` (mode windowed, onedir).
-4. Untuk membuat installer Windows, pasang **Inno Setup 6** lalu jalankan:
+4. Untuk membuat installer Windows, pasang **Inno Setup 7.1.1** (situs resmi: https://jrsoftware.org/isdl.php) lalu jalankan:
    ```powershell
    $ver = python -c "from app_info import APP_VERSION; print(APP_VERSION)"
    iscc "/DAppVersion=$ver" installer\PadKeyboard.iss

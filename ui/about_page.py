@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import platform
 import webbrowser
 from typing import Any, Callable
@@ -18,6 +19,7 @@ from app_info import (
     read_bundled_doc,
 )
 from core.config_manager import ConfigManager
+from core.logger import get_log_dir
 from core.scrcpy_manager import ScrcpyManager
 from i18n import t
 from theme import COLORS, CORNER_RADIUS, SPACE_1, SPACE_2, SPACE_3
@@ -293,7 +295,10 @@ class AboutPage(ctk.CTkFrame):
         diag_row.pack(fill="x", pady=(0, SPACE_2))
 
         self.diag_btn = self._make_btn(diag_row, t("about.copy_diag"), self._copy_diagnostics)
-        self.diag_btn.pack(side="left")
+        self.diag_btn.pack(side="left", padx=(0, SPACE_1))
+
+        self.open_logs_btn = self._make_btn(diag_row, t("about.open_logs"), self._open_log_folder)
+        self.open_logs_btn.pack(side="left")
 
         self.diag_status_lbl = ctk.CTkLabel(
             diag_row, text="", font=self.fonts["small"], text_color=COLORS["accent_text"]
@@ -334,6 +339,14 @@ class AboutPage(ctk.CTkFrame):
         TextDocDialog(
             self.winfo_toplevel(), t("about.view_third_party"), read_bundled_doc("THIRD_PARTY_LICENSES.md"), self.fonts
         )
+
+    def _open_log_folder(self) -> None:
+        log_dir = get_log_dir()
+        log_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            os.startfile(str(log_dir))  # type: ignore[attr-defined]
+        except Exception:
+            pass
 
     def _copy_diagnostics(self) -> None:
         vigem_ok = False
@@ -384,9 +397,10 @@ class AboutPage(ctk.CTkFrame):
             l_lbl.configure(text_color=COLORS["text_muted"])
             s_btn.configure(text_color=COLORS["accent_text"], hover_color=COLORS["surface_hover"])
         self.diag_btn.configure(text=t("about.copy_diag"))
+        self.open_logs_btn.configure(text=t("about.open_logs"))
         self.diag_status_lbl.configure(text_color=COLORS["accent_text"])
         self.trademark_lbl.configure(text=t("about.trademark"), text_color=COLORS["text_muted"])
-        for btn in (self.mit_btn, self.tp_btn, self.issue_btn, self.diag_btn):
+        for btn in (self.mit_btn, self.tp_btn, self.issue_btn, self.diag_btn, self.open_logs_btn):
             btn.configure(
                 fg_color=COLORS["surface_alt"],
                 hover_color=COLORS["surface_hover"],

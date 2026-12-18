@@ -49,7 +49,7 @@ PadKeyboard turns a Windows laptop keyboard into a virtual Xbox 360 gamepad for 
 1. Install Python dependencies (`customtkinter`, `vgamepad`, `keyboard`, `pillow`, `pyinstaller`).
 2. Download the required vendor binaries as described in [vendor/README.md](vendor/README.md).
 3. Run `.\build.ps1` from the repository root to produce `dist\PadKeyboard\PadKeyboard.exe` (windowed, onedir).
-4. To build the Windows installer, install **Inno Setup 6** and run:
+4. To build the Windows installer, install **Inno Setup 7.1.1** (official site: https://jrsoftware.org/isdl.php) and run:
    ```powershell
    $ver = python -c "from app_info import APP_VERSION; print(APP_VERSION)"
    iscc "/DAppVersion=$ver" installer\PadKeyboard.iss
