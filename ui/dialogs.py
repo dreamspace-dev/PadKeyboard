@@ -7,6 +7,7 @@ from typing import Any, Callable
 
 import customtkinter as ctk
 
+from app_info import apply_window_icon
 from core.config_manager import ConfigError, ConfigManager, format_key_display
 from core.key_capture import record_key_combination
 from i18n import t
@@ -28,6 +29,7 @@ def _fit_and_center_modal(win: ctk.CTkToplevel, parent: Any, min_width: int = 36
     px = max(min(px, screen_w - req_w - 16), 8)
     py = max(min(py, screen_h - req_h - 64), 8)
     win.wm_geometry(f"{req_w}x{req_h}+{px}+{py}")
+    apply_window_icon(win)
 
 
 class NewGameDialog(ctk.CTkToplevel):

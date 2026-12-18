@@ -10,6 +10,7 @@ from typing import Any, Callable
 import customtkinter as ctk
 import keyboard
 
+from app_info import apply_window_icon
 from core.config_manager import ConfigError, ConfigManager, has_any_mapping
 from core.gamepad_engine import GamepadEngine, GamepadEngineError
 from core.scrcpy_manager import DeviceInfo, ScrcpyError, ScrcpyManager, build_scrcpy_args
@@ -98,6 +99,7 @@ class PadKeyboardApp(ctk.CTk):
         self._sidebar_section_labels: list[ctk.CTkLabel] = []
 
         self.title("PadKeyboard")
+        apply_window_icon(self)
         self.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
         self.resizable(False, False)
         self.configure(fg_color=COLORS["background"])

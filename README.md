@@ -11,21 +11,52 @@ PadKeyboard turns a Windows laptop keyboard into a virtual Xbox 360 gamepad for 
 - **In-Game Key Guide Overlay**: Always-on-top, non-activating overlay (`F11` to show/hide, `F12` to stop).
 - **Themes, Languages & Label Styles**: Auto/Dark/Light themes, English & Bahasa Indonesia, Xbox & PlayStation button labels.
 
-## Quick Start
+## Installation (Windows)
 
-1. Enable **USB debugging** in Android Developer Options and connect your Android phone via USB.
-2. Open PadKeyboard, select a game, and click **Start**.
-3. Press **F11** to toggle the key guide overlay, or **F12** anytime to stop.
+1. Run `PadKeyboard-Setup-<version>.exe` as Administrator.
+2. **SmartScreen / Antivirus Notice**: The installer and executable are not digitally code-signed, so Windows Defender SmartScreen or antivirus software may show an "Unknown publisher" warning. Click **More info** → **Run anyway** only if you downloaded it from the official release or built it yourself.
+3. The installer automatically installs **ViGEmBus v1.22.0** if it is not already present on your PC (restart Windows if prompted).
+   - **Note on ViGEmBus**: ViGEmBus has been retired/archived upstream (`nefarius/ViGEmBus`) and is no longer actively developed, though v1.22.0 remains stable on Windows 10/11.
 
-## Wireless (Wi-Fi) Notes
+## Enabling USB Debugging on Android
 
-- Plug in USB once, switch **Connection type** to **Wi-Fi**, and click **Enable Wi-Fi (USB)**.
+1. Open **Settings** → **About phone** → tap **Build number** 7 times to unlock Developer Options.
+2. Open **Settings** → **Developer options** and enable **USB debugging**.
+3. Connect your Android phone to the PC via USB cable (select **File Transfer / MTP** mode if prompted) and tap **Allow** on the "Allow USB debugging?" dialog.
+
+## Quick Start & Usage
+
+1. Open **PadKeyboard**, select a game profile (or click **Start** on the **Continue** card).
+2. Click **Check Phone** (or **Check device**) to confirm your Android phone is detected.
+3. Click **Start**. The window minimizes automatically so `Enter` (`START` in-game) does not click UI buttons.
+4. Press **F11** to show/hide the key guide overlay, or **F12** anytime to stop.
+
+### Wireless (Wi-Fi) Notes
+
+- Plug in USB once, switch **Connection type** to **Wi-Fi**, and click **Enable Wi-Fi (USB)**. Once active, you may unplug the USB cable.
 - Wi-Fi input can be slightly slower than USB; a shared **5 GHz** Wi-Fi network is recommended.
 - If your Android phone restarts, Wi-Fi debugging resets and needs to be re-enabled briefly via USB.
 
-## Build & License
+## Creating Custom Game Profiles
 
-- Built and packaged for Windows using **PyInstaller** (see `app_info.py` for version metadata).
-- MIT License — see [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+1. Click **+ New game** in the sidebar or on the Home page.
+2. Enter a unique game name (up to 30 characters), choose **Copy from** an existing game or **Empty (set up from scratch)**, and select the connection mode (**Gamepad only** is default).
+3. Click **Map Buttons**, click a keycap cell, hold up to 3 keys, and release to bind (`Esc` cancels; `F11`/`F12` are reserved). Optionally fill the **Function** column for the overlay.
+4. User settings and custom profiles are stored in `%APPDATA%\PadKeyboard\config.json`.
+
+## Building from Source
+
+1. Install Python dependencies (`customtkinter`, `vgamepad`, `keyboard`, `pillow`, `pyinstaller`).
+2. Download the required vendor binaries as described in [vendor/README.md](vendor/README.md).
+3. Run `.\build.ps1` from the repository root to produce `dist\PadKeyboard\PadKeyboard.exe` (windowed, onedir).
+4. To build the Windows installer, install **Inno Setup 6** and run:
+   ```powershell
+   $ver = python -c "from app_info import APP_VERSION; print(APP_VERSION)"
+   iscc "/DAppVersion=$ver" installer\PadKeyboard.iss
+   ```
+
+## License
+
+MIT License — see [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 Xbox, PlayStation, and game titles are trademarks of their respective owners. PadKeyboard is not affiliated with or endorsed by them.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any
 
 APP_NAME = "PadKeyboard"
 APP_VERSION = "0.9.0"
@@ -21,6 +22,35 @@ def get_bundled_root() -> Path:
     if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
         return Path(sys._MEIPASS)
     return Path(__file__).resolve().parent
+
+
+def get_icon_path() -> Path | None:
+    """Return path to bundled padkeyboard.ico if present."""
+    for base in (get_bundled_root(), Path(__file__).resolve().parent):
+        candidate = base / "assets" / "padkeyboard.ico"
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def apply_window_icon(win: Any) -> None:
+    """Apply custom .ico immediately and again after 250ms so CTk's default icon does not override it."""
+    ico = get_icon_path()
+    if ico is None:
+        return
+
+    def _set() -> None:
+        try:
+            if win.winfo_exists():
+                win.iconbitmap(str(ico))
+        except Exception:
+            pass
+
+    _set()
+    try:
+        win.after(250, _set)
+    except Exception:
+        pass
 
 
 def read_bundled_doc(filename: str) -> str:
