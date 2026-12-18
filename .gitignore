@@ -1,0 +1,35 @@
+# Local/user config
+config.local.json
+config.user.json
+user_config.json
+config.json.bak
+*.tmp
+*.local.ini
+*.local.yaml
+*.local.yml
+
+# Generated files
+__pycache__/
+*.pyc
+build/
+dist/
+Output/
+installer_output/
+
+# Reference material and progress notes
+referensi/
+CATATAN.md
+
+# Screenshots and working scripts
+tangkapan layar/
+tangkapan_layar/
+screenshots/
+screenshot*/
+*_work.py
+*_work.ps1
+*_kerja.py
+*_kerja.ps1
+
+# Vendor installers/binaries (keep only vendor/README.md)
+vendor/*
+!vendor/README.md

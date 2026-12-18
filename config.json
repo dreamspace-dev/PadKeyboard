@@ -1,0 +1,307 @@
+{
+  "active_profile": "naruto",
+  "mirror_enabled": false,
+  "mirror_quality": "sedang",
+  "mirror_presets": {
+    "rendah": [
+      "--max-size=800",
+      "--max-fps=30",
+      "--video-bit-rate=8M"
+    ],
+    "sedang": [
+      "--max-size=1024",
+      "--max-fps=60",
+      "--video-bit-rate=16M"
+    ],
+    "tinggi": [
+      "--max-size=1280",
+      "--max-fps=60",
+      "--video-bit-rate=20M"
+    ],
+    "hemat": [
+      "--max-size=900",
+      "--max-fps=60",
+      "--video-bit-rate=12M"
+    ]
+  },
+  "profiles": {
+    "naruto": {
+      "name": "Naruto",
+      "mode": "gamepad",
+      "scrcpy_args": [
+        "--no-video",
+        "--no-audio",
+        "-G"
+      ],
+      "buttons": {
+        "A": [
+          "k"
+        ],
+        "B": [
+          "l"
+        ],
+        "X": [
+          "j"
+        ],
+        "Y": [
+          "i"
+        ],
+        "LB": [
+          "q"
+        ],
+        "RB": [
+          "e"
+        ],
+        "LT": [
+          "u"
+        ],
+        "RT": [
+          "o"
+        ],
+        "START": [
+          "enter"
+        ],
+        "BACK": [
+          "backspace"
+        ],
+        "DPAD_UP": [
+          "up"
+        ],
+        "DPAD_DOWN": [
+          "down"
+        ],
+        "DPAD_LEFT": [
+          "left"
+        ],
+        "DPAD_RIGHT": [
+          "right"
+        ]
+      },
+      "left_stick": {
+        "up": [
+          "w"
+        ],
+        "down": [
+          "s"
+        ],
+        "left": [
+          "a"
+        ],
+        "right": [
+          "d"
+        ]
+      },
+      "right_stick": {
+        "up": [
+          "t"
+        ],
+        "down": [
+          "g"
+        ],
+        "left": [
+          "f"
+        ],
+        "right": [
+          "h"
+        ]
+      },
+      "combos": [],
+      "macros": [],
+      "labels": {}
+    },
+    "pes2018": {
+      "name": "PES 2018",
+      "mode": "gamepad",
+      "scrcpy_args": [
+        "--no-video",
+        "--no-audio",
+        "-G",
+        "--keyboard=disabled",
+        "--mouse=disabled"
+      ],
+      "buttons": {
+        "A": [
+          "k"
+        ],
+        "B": [
+          "l"
+        ],
+        "X": [
+          "j"
+        ],
+        "Y": [
+          "i"
+        ],
+        "LB": [
+          "q"
+        ],
+        "RB": [
+          "shift"
+        ],
+        "LT": [
+          "r"
+        ],
+        "RT": [
+          "e"
+        ],
+        "START": [
+          "enter"
+        ],
+        "BACK": [
+          "backspace"
+        ],
+        "DPAD_UP": [
+          "up"
+        ],
+        "DPAD_DOWN": [
+          "down"
+        ],
+        "DPAD_LEFT": [
+          "left"
+        ],
+        "DPAD_RIGHT": [
+          "right"
+        ]
+      },
+      "left_stick": {
+        "up": [
+          "w"
+        ],
+        "down": [
+          "s"
+        ],
+        "left": [
+          "a"
+        ],
+        "right": [
+          "d"
+        ]
+      },
+      "right_stick": {
+        "up": [
+          "t"
+        ],
+        "down": [
+          "g"
+        ],
+        "left": [
+          "f"
+        ],
+        "right": [
+          "h"
+        ]
+      },
+      "combos": [
+        {
+          "key": "u",
+          "buttons": [
+            "LB",
+            "Y"
+          ],
+          "label": "@label.pes.chipped_through"
+        },
+        {
+          "key": "o",
+          "buttons": [
+            "RB",
+            "B"
+          ],
+          "label": "@label.pes.high_pass"
+        },
+        {
+          "key": "z",
+          "buttons": [
+            "LB",
+            "X"
+          ],
+          "label": "@label.pes.chip_shot"
+        },
+        {
+          "key": "x",
+          "buttons": [
+            "RT",
+            "X"
+          ],
+          "label": "@label.pes.controlled_shot"
+        },
+        {
+          "key": "c",
+          "buttons": [
+            "RB",
+            "RT"
+          ],
+          "label": "@label.pes.super_cancel"
+        }
+      ],
+      "macros": [
+        {
+          "key": "b",
+          "label": "@label.pes.one_two",
+          "steps": [
+            {
+              "duration": 0.12,
+              "buttons": [
+                "LB",
+                "A"
+              ]
+            },
+            {
+              "duration": 0.25,
+              "buttons": []
+            },
+            {
+              "duration": 0.12,
+              "buttons": [
+                "Y"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "n",
+          "label": "@label.pes.low_cross",
+          "steps": [
+            {
+              "duration": 0.06,
+              "buttons": [
+                "B"
+              ]
+            },
+            {
+              "duration": 0.06,
+              "buttons": []
+            },
+            {
+              "duration": 0.06,
+              "buttons": [
+                "B"
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": {
+        "A": "@label.pes.short_pass",
+        "B": "@label.pes.lofted_pass",
+        "X": "@label.pes.shoot",
+        "Y": "@label.pes.through_pass",
+        "RB": "@label.pes.dash",
+        "LB": "@label.pes.switch_player",
+        "RT": "@label.pes.special",
+        "LT": "@label.pes.manual",
+        "left_stick": "@label.pes.move",
+        "right_stick": "@label.pes.skill"
+      }
+    },
+    "normal_kb_mouse": {
+      "name": "Keyboard + Mouse Normal",
+      "mode": "uhid",
+      "scrcpy_args": [
+        "--no-video",
+        "--no-audio",
+        "--keyboard=uhid",
+        "--mouse=uhid"
+      ]
+    }
+  }
+}
