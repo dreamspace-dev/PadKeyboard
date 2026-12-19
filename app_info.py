@@ -48,7 +48,19 @@ def apply_window_icon(win: Any) -> None:
 
     _set()
     try:
-        win.after(250, _set)
+        after_id = win.after(250, _set)
+        win._icon_after_id = after_id
+
+        def _cancel_icon_after(_e: Any = None) -> None:
+            aid = getattr(win, "_icon_after_id", None)
+            if aid is not None:
+                try:
+                    win.after_cancel(aid)
+                except Exception:
+                    pass
+                win._icon_after_id = None
+
+        win.bind("<Destroy>", _cancel_icon_after, add="+")
     except Exception:
         pass
 

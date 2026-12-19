@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import tkinter as tk
 from typing import Any, Callable
 
@@ -67,9 +68,18 @@ class AnimatedSwitch(ctk.CTkFrame):
         self.canvas.bind("<space>", self._on_space)
         self.canvas.bind("<FocusIn>", lambda _e: self._redraw(focused=True))
         self.canvas.bind("<FocusOut>", lambda _e: self._redraw(focused=False))
+        self.bind("<Destroy>", self._on_destroy, add="+")
         self._var.trace_add("write", lambda *_a: self._sync_from_var())
 
         self._redraw()
+
+    def _on_destroy(self, _event: Any = None) -> None:
+        if self._anim_after is not None:
+            try:
+                self.after_cancel(self._anim_after)
+            except Exception:
+                pass
+            self._anim_after = None
 
     def _parent_bg(self) -> str:
         try:
@@ -221,3 +231,75 @@ class AnimatedSwitch(ctk.CTkFrame):
         if kwargs:
             super().configure(require_redraw=require_redraw, **kwargs)
         self._redraw()
+
+
+def configure_batched_scroll(scroll_frame: Any) -> None:
+    """Install a hover-scoped, 16ms-batched mousewheel handler on a CTkScrollableFrame.
+
+    Prevents synchronous per-event repaints during rapid mouse-wheel scrolling.
+    """
+    canvas = getattr(scroll_frame, "_parent_canvas", None)
+    if canvas is None:
+        return
+
+    state: dict[str, Any] = {
+        "hovered": False,
+        "pending_units": 0,
+        "after_id": None,
+    }
+
+    def _is_descendant(widget: Any) -> bool:
+        curr = widget
+        while curr is not None:
+            if curr is scroll_frame or curr is canvas:
+                return True
+            curr = getattr(curr, "master", None)
+        return False
+
+    def _flush() -> None:
+        state["after_id"] = None
+        units = state["pending_units"]
+        state["pending_units"] = 0
+        if units == 0 or not scroll_frame.winfo_exists():
+            return
+        try:
+            if canvas.yview() != (0.0, 1.0):
+                canvas.yview("scroll", units, "units")
+        except Exception:
+            pass
+
+    def _on_mouse_wheel(event: Any) -> None:
+        if not state["hovered"] and not _is_descendant(getattr(event, "widget", None)):
+            return
+        if sys.platform.startswith("win"):
+            step = -int(event.delta / 6)
+        elif sys.platform == "darwin":
+            step = -int(event.delta)
+        else:
+            step = -1 if getattr(event, "num", 0) == 4 else 1
+        state["pending_units"] += step
+        if state["after_id"] is None and scroll_frame.winfo_exists():
+            state["after_id"] = scroll_frame.after(16, _flush)
+
+    def _on_enter(_e: Any = None) -> None:
+        state["hovered"] = True
+
+    def _on_leave(_e: Any = None) -> None:
+        state["hovered"] = False
+
+    def _on_destroy(_e: Any = None) -> None:
+        if state["after_id"] is not None:
+            try:
+                scroll_frame.after_cancel(state["after_id"])
+            except Exception:
+                pass
+            state["after_id"] = None
+
+    scroll_frame._mouse_wheel_all = _on_mouse_wheel  # type: ignore[attr-defined]
+    scroll_frame.bind("<Enter>", _on_enter, add="+")
+    scroll_frame.bind("<Leave>", _on_leave, add="+")
+    scroll_frame.bind("<Destroy>", _on_destroy, add="+")
+    try:
+        scroll_frame.bind_all("<MouseWheel>", _on_mouse_wheel)
+    except Exception:
+        pass

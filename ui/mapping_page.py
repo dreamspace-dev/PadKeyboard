@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+import tkinter as tk
 from typing import Any, Callable
 
 import customtkinter as ctk
@@ -18,6 +19,7 @@ from i18n import resolve_label, t
 from theme import COLORS, CORNER_RADIUS, SPACE_1, SPACE_2, SPACE_3
 from ui.dialogs import AddComboDialog
 from ui.labels import create_face_icon, format_button_list, format_button_row_label
+from ui.widgets import configure_batched_scroll
 
 
 class MappingPage(ctk.CTkFrame):
@@ -159,6 +161,7 @@ class MappingPage(ctk.CTkFrame):
             scrollbar_button_hover_color=COLORS["border"],
         )
         self.scroll.pack(fill="both", expand=True, padx=SPACE_3, pady=(0, SPACE_3))
+        configure_batched_scroll(self.scroll)
 
     def apply_theme_and_texts(self) -> None:
         """Re-apply active theme colors and language without restarting."""
@@ -310,15 +313,16 @@ class MappingPage(ctk.CTkFrame):
         fn_value: str | None = None,
         on_save_fn: Callable[[str], None] | None = None,
     ) -> None:
-        sec = ctk.CTkFrame(self.scroll, fg_color="transparent")
+        sec = tk.Frame(self.scroll, bg=COLORS["surface"], bd=0, highlightthickness=0)
         sec.pack(fill="x", padx=SPACE_2, pady=(SPACE_2, 4))
-        ctk.CTkLabel(
+        tk.Label(
             sec,
             text=title.upper(),
             font=self.fonts["small"],
-            text_color=COLORS["text_muted"],
+            bg=COLORS["surface"],
+            fg=COLORS["text_muted"],
             anchor="w",
-            width=182,
+            width=22,
         ).pack(side="left")
 
         if on_save_fn is not None:
@@ -350,31 +354,24 @@ class MappingPage(ctk.CTkFrame):
         fn_value: str | None = None,
         on_save_fn: Callable[[str], None] | None = None,
     ) -> None:
-        row = ctk.CTkFrame(
-            self.scroll,
-            fg_color=COLORS["surface_alt"],
-            corner_radius=CORNER_RADIUS,
-            height=40,
-        )
-        row.pack(fill="x", padx=SPACE_1, pady=3)
+        row = tk.Frame(self.scroll, bg=COLORS["surface_alt"], height=38, bd=0, highlightthickness=0)
+        row.pack(fill="x", padx=SPACE_1, pady=(0, 2))
         row.pack_propagate(False)
 
-        left_box = ctk.CTkFrame(row, fg_color="transparent", width=186)
-        left_box.pack(side="left", fill="y", padx=(SPACE_2, 4))
-        left_box.pack_propagate(False)
-
         if icon_btn:
-            icon = create_face_icon(left_box, icon_btn, label_style, bg=COLORS["surface_alt"], size=16)
+            icon = create_face_icon(row, icon_btn, label_style, bg=COLORS["surface_alt"], size=16)
             if icon is not None:
-                icon.pack(side="left", pady=12, padx=(0, 6))
+                icon.pack(side="left", padx=(SPACE_2, 6), pady=11)
 
-        ctk.CTkLabel(
-            left_box,
+        tk.Label(
+            row,
             text=label,
             font=self.fonts["body"],
-            text_color=COLORS["text"],
+            bg=COLORS["surface_alt"],
+            fg=COLORS["text"],
             anchor="w",
-        ).pack(side="left", fill="x", expand=True)
+            width=22 if not icon_btn else 19,
+        ).pack(side="left", padx=(0 if icon_btn else SPACE_2, 4))
 
         if on_save_fn is not None:
             fn_entry = ctk.CTkEntry(
@@ -429,34 +426,29 @@ class MappingPage(ctk.CTkFrame):
         self._row_buttons.append(key_btn)
 
     def _add_readonly_row(self, label: str, key_text: str) -> None:
-        row = ctk.CTkFrame(
-            self.scroll,
-            fg_color=COLORS["surface_alt"],
-            corner_radius=CORNER_RADIUS,
-            height=40,
-        )
-        row.pack(fill="x", padx=SPACE_1, pady=3)
+        row = tk.Frame(self.scroll, bg=COLORS["surface_alt"], height=38, bd=0, highlightthickness=0)
+        row.pack(fill="x", padx=SPACE_1, pady=(0, 2))
         row.pack_propagate(False)
 
-        ctk.CTkLabel(
+        tk.Label(
             row,
             text=label,
             font=self.fonts["body"],
-            text_color=COLORS["text_muted"],
+            bg=COLORS["surface_alt"],
+            fg=COLORS["text_muted"],
             anchor="w",
         ).pack(side="left", padx=SPACE_2)
 
-        badge = ctk.CTkLabel(
+        tk.Label(
             row,
             text=key_text or "—",
-            width=168,
-            height=28,
-            corner_radius=CORNER_RADIUS,
-            fg_color=COLORS["background"],
-            text_color=COLORS["text_muted"],
+            width=18,
+            bg=COLORS["background"],
+            fg=COLORS["text_muted"],
             font=self.fonts["mono_key"],
-        )
-        badge.pack(side="right", padx=SPACE_1)
+            padx=8,
+            pady=4,
+        ).pack(side="right", padx=SPACE_1)
 
     def _start_capture(
         self,

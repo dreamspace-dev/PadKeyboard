@@ -105,6 +105,9 @@ class PadKeyboardApp(ctk.CTk):
         self._more_menu_win: ctk.CTkToplevel | None = None
         self._device_info: DeviceInfo | None = None
         self._closing: bool = False
+        self._poll_after_id: str | None = None
+        self._probe_after_id: str | None = None
+        self._help_after_id: str | None = None
         self._ui_queue: queue.SimpleQueue[Callable[[], None]] = queue.SimpleQueue()
         self._sidebar_items: dict[str, tuple[ctk.CTkButton, ctk.CTkFrame]] = {}
         self._sidebar_section_labels: list[ctk.CTkLabel] = []
@@ -131,11 +134,11 @@ class PadKeyboardApp(ctk.CTk):
         self._show_home_page(animate=True)
         if self.cfg.recovery_message:
             self._show_error(self.cfg.recovery_message)
-        self.after(20, self._poll_ui_queue)
+        self._poll_after_id = self.after(20, self._poll_ui_queue)
         if auto_probe_adb:
-            self.after(250, self._probe_device_async)
+            self._probe_after_id = self.after(250, self._probe_device_async)
         if auto_show_help and not self.cfg.data.get("help_seen", False):
-            self.after(350, self._open_help_dialog)
+            self._help_after_id = self.after(350, self._open_help_dialog)
 
     def _quality_labels(self) -> dict[str, str]:
         return {
@@ -1496,7 +1499,7 @@ class PadKeyboardApp(ctk.CTk):
             except Exception:
                 pass
         if not self._closing:
-            self.after(20, self._poll_ui_queue)
+            self._poll_after_id = self.after(20, self._poll_ui_queue)
 
     def _schedule_stop_from_hotkey(self) -> None:
         self.enqueue_ui(self._on_engine_stopped_by_hotkey)
@@ -1829,6 +1832,23 @@ class PadKeyboardApp(ctk.CTk):
         self._unregister_uhid_hotkey()
         self._unregister_f11_hotkey()
         self._hide_overlay()
+        for aid in (self._poll_after_id, self._probe_after_id, self._help_after_id):
+            if aid is not None:
+                try:
+                    self.after_cancel(aid)
+                except Exception:
+                    pass
+        self._poll_after_id = None
+        self._probe_after_id = None
+        self._help_after_id = None
+        try:
+            for pending in self.tk.eval("after info").split():
+                try:
+                    self.after_cancel(pending)
+                except Exception:
+                    pass
+        except Exception:
+            pass
         self.engine.stop()
         self.scrcpy.stop()
         log_app_stop()

@@ -11,6 +11,7 @@ from core.config_manager import ConfigManager, format_last_played
 from i18n import t
 from theme import COLORS, CORNER_RADIUS, PILL_RADIUS, SPACE_1, SPACE_2, SPACE_3, SPACE_4
 from ui.motion import MotionController
+from ui.widgets import configure_batched_scroll
 
 
 class HomePage(ctk.CTkFrame):
@@ -51,6 +52,7 @@ class HomePage(ctk.CTkFrame):
             scrollbar_button_hover_color=COLORS["border"],
         )
         self.scroll.pack(fill="both", expand=True, padx=SPACE_4, pady=(SPACE_3, SPACE_3))
+        configure_batched_scroll(self.scroll)
 
         # 1. Continue section
         self.sec_continue_lbl = ctk.CTkLabel(

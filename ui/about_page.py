@@ -24,6 +24,7 @@ from core.scrcpy_manager import ScrcpyManager
 from i18n import t
 from theme import COLORS, CORNER_RADIUS, SPACE_1, SPACE_2, SPACE_3
 from ui.dialogs import _fit_and_center_modal
+from ui.widgets import configure_batched_scroll
 
 THIRD_PARTY_COMPONENTS: tuple[tuple[str, str, str, str], ...] = (
     ("scrcpy (v5.1)", "Apache-2.0", "github.com/Genymobile/scrcpy", "https://github.com/Genymobile/scrcpy"),
@@ -156,6 +157,7 @@ class AboutPage(ctk.CTkFrame):
             scrollbar_button_hover_color=COLORS["border"],
         )
         self.scroll.pack(fill="both", expand=True, padx=SPACE_3, pady=(SPACE_1, SPACE_2))
+        configure_batched_scroll(self.scroll)
 
         # Main info card
         self.info_card = ctk.CTkFrame(
