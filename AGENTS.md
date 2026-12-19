@@ -10,3 +10,9 @@
 - Never hardcode the app version; read it from app_info.py.
 - No personal data (usernames, paths, IP addresses) in committed files.
 - At the end of each task, stop and report. Wait for confirmation before the next stage.
+
+## Handoff
+- HANDOFF.md is the living status document for the next agent (written in Indonesian). At the START of every task, add a short "In progress" entry (date and goal). At the END, update it: what changed (with commit hash), test results (counts and exit codes), what is still unverified, open issues, and next steps. Keep it concise; do not paste raw logs.
+- Mark every claim as [TERBUKTI] (observed by actually running it) or [BELUM DIUJI]. Never mark something verified that was not run.
+- Keep HANDOFF.md consistent with the code and the git log; it is git-ignored (internal), so never rely on commits to preserve it.
+- Before ending a task, state in the final report that HANDOFF.md was updated.
