@@ -233,73 +233,116 @@ class AnimatedSwitch(ctk.CTkFrame):
         self._redraw()
 
 
-def configure_batched_scroll(scroll_frame: Any) -> None:
-    """Install a hover-scoped, 16ms-batched mousewheel handler on a CTkScrollableFrame.
+_SCROLL_REGISTRY: dict[Any, dict[str, Any]] = {}
+_SCROLL_BOUND_ROOT_IDS: set[int] = set()
 
-    Prevents synchronous per-event repaints during rapid mouse-wheel scrolling.
-    """
+
+def _resolve_scroll_target(event: Any) -> Any | None:
+    """Find the innermost mapped, scrollable registered container under the event/cursor."""
+    candidates: list[Any] = []
+    ev_w = getattr(event, "widget", None)
+    if ev_w is not None:
+        candidates.append(ev_w)
+        try:
+            xr = getattr(event, "x_root", None)
+            yr = getattr(event, "y_root", None)
+            if xr is not None and yr is not None:
+                under = ev_w.winfo_containing(xr, yr)
+                if under is not None and under is not ev_w:
+                    candidates.insert(0, under)
+        except Exception:
+            pass
+
+    for start in candidates:
+        curr: Any = start
+        while curr is not None:
+            if isinstance(curr, tk.Text):
+                return None
+            sf = curr if curr in _SCROLL_REGISTRY else getattr(curr, "_pad_scroll_owner", None)
+            if sf is not None and sf in _SCROLL_REGISTRY:
+                info = _SCROLL_REGISTRY[sf]
+                canvas = info["canvas"]
+                try:
+                    if sf.winfo_exists() and sf.winfo_ismapped() and canvas.yview() != (0.0, 1.0):
+                        return sf
+                except Exception:
+                    pass
+            curr = getattr(curr, "master", None)
+    return None
+
+
+def _global_mouse_wheel(event: Any) -> None:
+    sf = _resolve_scroll_target(event)
+    if sf is None or sf not in _SCROLL_REGISTRY:
+        return
+    info = _SCROLL_REGISTRY[sf]
+    canvas = info["canvas"]
+
+    if sys.platform.startswith("win"):
+        step = -float(getattr(event, "delta", 0)) / 6.0
+    elif sys.platform == "darwin":
+        step = -float(getattr(event, "delta", 0))
+    else:
+        step = -1.0 if getattr(event, "num", 0) == 4 else 1.0
+
+    info["pending_units"] += step
+    if info["after_id"] is None and sf.winfo_exists():
+        def _flush(target_sf: Any = sf) -> None:
+            entry = _SCROLL_REGISTRY.get(target_sf)
+            if entry is None:
+                return
+            entry["after_id"] = None
+            whole = int(entry["pending_units"])
+            entry["pending_units"] -= whole
+            if whole == 0 or not target_sf.winfo_exists():
+                return
+            try:
+                if canvas.yview() != (0.0, 1.0):
+                    canvas.yview("scroll", whole, "units")
+            except Exception:
+                pass
+
+        info["after_id"] = sf.after(16, _flush)
+
+
+def configure_batched_scroll(scroll_frame: Any) -> None:
+    """Register a CTkScrollableFrame with the single global 16ms-batched mousewheel handler."""
     canvas = getattr(scroll_frame, "_parent_canvas", None)
     if canvas is None:
         return
 
-    state: dict[str, Any] = {
-        "hovered": False,
-        "pending_units": 0,
+    _SCROLL_REGISTRY[scroll_frame] = {
+        "canvas": canvas,
+        "pending_units": 0.0,
         "after_id": None,
     }
+    try:
+        canvas._pad_scroll_owner = scroll_frame
+        parent_frame = getattr(scroll_frame, "_parent_frame", None)
+        if parent_frame is not None:
+            parent_frame._pad_scroll_owner = scroll_frame
+    except Exception:
+        pass
 
-    def _is_descendant(widget: Any) -> bool:
-        curr = widget
-        while curr is not None:
-            if curr is scroll_frame or curr is canvas:
-                return True
-            curr = getattr(curr, "master", None)
-        return False
-
-    def _flush() -> None:
-        state["after_id"] = None
-        units = state["pending_units"]
-        state["pending_units"] = 0
-        if units == 0 or not scroll_frame.winfo_exists():
-            return
-        try:
-            if canvas.yview() != (0.0, 1.0):
-                canvas.yview("scroll", units, "units")
-        except Exception:
-            pass
-
-    def _on_mouse_wheel(event: Any) -> None:
-        if not state["hovered"] and not _is_descendant(getattr(event, "widget", None)):
-            return
-        if sys.platform.startswith("win"):
-            step = -int(event.delta / 6)
-        elif sys.platform == "darwin":
-            step = -int(event.delta)
-        else:
-            step = -1 if getattr(event, "num", 0) == 4 else 1
-        state["pending_units"] += step
-        if state["after_id"] is None and scroll_frame.winfo_exists():
-            state["after_id"] = scroll_frame.after(16, _flush)
-
-    def _on_enter(_e: Any = None) -> None:
-        state["hovered"] = True
-
-    def _on_leave(_e: Any = None) -> None:
-        state["hovered"] = False
+    # Disable CTkScrollableFrame's own unbatched handler
+    scroll_frame._mouse_wheel_all = lambda _e: None  # type: ignore[attr-defined]
 
     def _on_destroy(_e: Any = None) -> None:
-        if state["after_id"] is not None:
+        entry = _SCROLL_REGISTRY.pop(scroll_frame, None)
+        if entry is not None and entry.get("after_id") is not None:
             try:
-                scroll_frame.after_cancel(state["after_id"])
+                scroll_frame.after_cancel(entry["after_id"])
             except Exception:
                 pass
-            state["after_id"] = None
 
-    scroll_frame._mouse_wheel_all = _on_mouse_wheel  # type: ignore[attr-defined]
-    scroll_frame.bind("<Enter>", _on_enter, add="+")
-    scroll_frame.bind("<Leave>", _on_leave, add="+")
     scroll_frame.bind("<Destroy>", _on_destroy, add="+")
+
     try:
-        scroll_frame.bind_all("<MouseWheel>", _on_mouse_wheel)
+        root = scroll_frame.winfo_toplevel()
+        rid = id(root)
+        if rid not in _SCROLL_BOUND_ROOT_IDS:
+            _SCROLL_BOUND_ROOT_IDS.add(rid)
+            root.bind_all("<MouseWheel>", _global_mouse_wheel)
+            root.bind("<Destroy>", lambda _e, r=rid: _SCROLL_BOUND_ROOT_IDS.discard(r), add="+")
     except Exception:
         pass
