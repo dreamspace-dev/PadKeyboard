@@ -8,7 +8,7 @@ from typing import Any, Callable
 import customtkinter as ctk
 
 from core.config_manager import ConfigManager, format_last_played
-from i18n import t
+from i18n import t, normal_input_label
 from theme import COLORS, CORNER_RADIUS, PILL_RADIUS, SPACE_1, SPACE_2, SPACE_3, SPACE_4
 from ui.motion import MotionController
 from ui.widgets import configure_batched_scroll
@@ -300,7 +300,7 @@ class HomePage(ctk.CTkFrame):
             m_card = self._make_small_card(
                 self.modes_grid,
                 title=pdata.get("name", pid),
-                subtitle=t("home.mode_uhid_sub"),
+                subtitle=normal_input_label(self.cfg.data["normal_inputs"]),
                 on_click=lambda p=pid: self.on_open_profile(p),
             )
             m_card.pack(anchor="w", fill="x")

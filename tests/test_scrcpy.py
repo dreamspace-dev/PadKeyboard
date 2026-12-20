@@ -140,7 +140,7 @@ class TestScrcpyManager(unittest.TestCase):
         uhid = self.cfg.get_profile("normal_kb_mouse")
         self.assertEqual(
             build_scrcpy_args(uhid, True, "tinggi", presets),
-            ["--no-video", "--no-audio", "--keyboard=uhid", "--mouse=uhid"],
+            ["--no-audio", "--keyboard=uhid", "--mouse=uhid", *presets["tinggi"]],
         )
 
     def test_scrcpy_immediate_failure_and_unplug_callback(self) -> None:

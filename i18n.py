@@ -8,8 +8,23 @@ SUPPORTED_LANGUAGES = ("en", "id")
 
 _CURRENT_LANG = "en"
 
+
+def normal_input_label(inputs: dict[str, bool]) -> str:
+    if inputs.get("keyboard") and inputs.get("mouse"):
+        return t("normal.both")
+    if inputs.get("keyboard"):
+        return t("normal.keyboard")
+    if inputs.get("mouse"):
+        return t("normal.mouse")
+    return t("normal.none")
+
 TRANSLATIONS: dict[str, dict[str, str]] = {
     "en": {
+        "normal.keyboard": "Keyboard",
+        "normal.mouse": "Mouse",
+        "normal.both": "Keyboard and mouse",
+        "normal.none": "Select at least one input",
+        "normal.focus": "Input is forwarded while the scrcpy window is focused. Press left Alt, left Windows, or right Windows to release the mouse.",
         # Navigation & Sidebar
         "nav.home": "Home",
         "nav.games": "GAMES",
@@ -370,6 +385,11 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "err.usb_dropped": "Phone disconnected while running. Check USB cable and reconnect.",
     },
     "id": {
+        "normal.keyboard": "Keyboard",
+        "normal.mouse": "Mouse",
+        "normal.both": "Keyboard dan mouse",
+        "normal.none": "Pilih setidaknya satu input",
+        "normal.focus": "Input diteruskan saat jendela scrcpy aktif. Tekan Alt kiri, Windows kiri, atau Windows kanan untuk melepas mouse.",
         # Navigation & Sidebar
         "nav.home": "Beranda",
         "nav.games": "GAME",

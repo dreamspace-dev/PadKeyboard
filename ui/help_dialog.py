@@ -11,7 +11,7 @@ from theme import COLORS, CORNER_RADIUS, SPACE_1, SPACE_2, SPACE_3
 from ui.dialogs import _fit_and_center_modal
 
 HELP_SECTION_KEYS: list[tuple[str, str, tuple[str, ...]]] = [
-    ("help.sec1.nav", "help.sec1.title", ("help.sec1.s1", "help.sec1.s2", "help.sec1.s3", "help.sec1.s4")),
+    ("help.sec1.nav", "help.sec1.title", ("help.sec1.s1", "help.sec1.s2", "help.sec1.s3", "help.sec1.s4", "normal.focus")),
     ("help.sec2.nav", "help.sec2.title", ("help.sec2.s1", "help.sec2.s2", "help.sec2.s3", "help.sec2.s4")),
     ("help.sec3.nav", "help.sec3.title", ("help.sec3.s1", "help.sec3.s2", "help.sec3.s3", "help.sec3.s4")),
     ("help.sec4.nav", "help.sec4.title", ("help.sec4.s1", "help.sec4.s2", "help.sec4.s3", "help.sec4.s4")),

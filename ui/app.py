@@ -24,8 +24,8 @@ from core.logger import (
     log_error,
     sanitize_log_text,
 )
-from core.scrcpy_manager import DeviceInfo, ScrcpyError, ScrcpyManager, build_scrcpy_args
-from i18n import set_language, t
+from core.scrcpy_manager import DeviceInfo, ScrcpyError, ScrcpyManager, build_scrcpy_args, normal_inputs_valid
+from i18n import set_language, t, normal_input_label
 from theme import (
     COLORS,
     CORNER_RADIUS,
@@ -35,6 +35,7 @@ from theme import (
     SPACE_2,
     SPACE_3,
     SPACE_4,
+    CONTENT_WRAP_WIDTH,
     WINDOW_HEIGHT,
     WINDOW_WIDTH,
     apply_theme,
@@ -97,6 +98,7 @@ class PadKeyboardApp(ctk.CTk):
         self._pulse_phase: int = 0
         self._pulse_after_id: str | None = None
         self._connect_cancel = threading.Event()
+        self._session_lock = threading.Lock()
         self._uhid_hotkey_handle: Any = None
         self._f11_hotkey_handle: Any = None
         self._overlay: OverlayWindow | None = None
@@ -229,7 +231,7 @@ class PadKeyboardApp(ctk.CTk):
         self._float_ind_y: int | None = None
 
         sidebar_bottom = ctk.CTkFrame(self.sidebar, fg_color="transparent")
-        sidebar_bottom.pack(side="bottom", fill="x", padx=SPACE_2, pady=SPACE_2)
+        sidebar_bottom.pack(side="bottom", fill="x", padx=SPACE_2, pady=SPACE_2, before=self.brand_lbl)
 
         self.settings_btn = ctk.CTkButton(
             sidebar_bottom,
@@ -292,7 +294,7 @@ class PadKeyboardApp(ctk.CTk):
             justify="left",
             anchor="w",
         )
-        self.footer_hint.pack(side="bottom", fill="x", padx=SPACE_3, pady=(0, 4))
+        self.footer_hint.pack(side="bottom", fill="x", padx=SPACE_3, pady=(0, 4), before=self.brand_lbl)
 
         # Right container
         self.right_container = ctk.CTkFrame(self, fg_color=COLORS["background"], corner_radius=0)
@@ -415,7 +417,6 @@ class PadKeyboardApp(ctk.CTk):
         self.profile_desc.pack(fill="x", pady=(4, 0))
 
         self.profile_actions = ctk.CTkFrame(self.main_page, fg_color="transparent")
-        self.profile_actions.pack(fill="x", padx=SPACE_4, pady=(0, SPACE_1))
 
         self.edit_mapping_btn = self._make_secondary_btn(
             self.profile_actions, t("action.map_buttons"), self._open_mapping_page
@@ -643,6 +644,24 @@ class PadKeyboardApp(ctk.CTk):
         )
         self.scrcpy_summary_lbl.pack(fill="x", padx=SPACE_2, pady=(2, SPACE_2))
 
+        self.normal_frame = ctk.CTkFrame(self.mirror_card, fg_color="transparent")
+        inputs = self.cfg.data["normal_inputs"]
+        self.normal_vars = {key: ctk.BooleanVar(value=inputs[key]) for key in ("keyboard", "mouse")}
+        self.normal_checks = {}
+        for key, var in self.normal_vars.items():
+            check = ctk.CTkCheckBox(
+                self.normal_frame, text=t("normal." + key), variable=var,
+                command=self._on_normal_inputs_changed, font=self.fonts["body"],
+                text_color=COLORS["text"], fg_color=COLORS["accent"],
+                hover_color=COLORS["accent_hover"], border_color=COLORS["border"],
+            )
+            check.pack(side="left", padx=(0, SPACE_2))
+            self.normal_checks[key] = check
+        self.normal_hint = ctk.CTkLabel(
+            self.mirror_card, text="", font=self.fonts["small"], text_color=COLORS["text_muted"],
+            anchor="w", justify="left", wraplength=CONTENT_WRAP_WIDTH,
+        )
+
         self.message_lbl = ctk.CTkLabel(
             self.main_page,
             text="",
@@ -652,7 +671,7 @@ class PadKeyboardApp(ctk.CTk):
             wraplength=580,
             justify="left",
         )
-        self.message_lbl.pack(fill="x", padx=SPACE_4, pady=(0, SPACE_1))
+        self.message_lbl.pack(side="bottom", fill="x", padx=SPACE_4, pady=(0, SPACE_1), before=self.status_card)
 
     def _hide_all_pages(self) -> None:
         self._close_more_menu()
@@ -744,6 +763,7 @@ class PadKeyboardApp(ctk.CTk):
         self._toggle_controller()
 
     def _select_profile(self, profile_id: str, show_page: bool = False) -> None:
+        previous_id = self.selected_profile_id
         self.selected_profile_id = profile_id
         self.cfg.set_active_profile_id(profile_id)
         profile = self.cfg.get_profile(profile_id)
@@ -764,8 +784,10 @@ class PadKeyboardApp(ctk.CTk):
         self._close_more_menu()
         for b in (self.edit_mapping_btn, self.more_btn):
             b.pack_forget()
+        self.profile_actions.pack_forget()
 
         if is_gamepad:
+            self.profile_actions.pack(fill="x", padx=SPACE_4, pady=(0, SPACE_1), before=self.status_card)
             if is_empty_custom:
                 self.edit_mapping_btn.configure(
                     fg_color=COLORS["accent"],
@@ -786,13 +808,16 @@ class PadKeyboardApp(ctk.CTk):
                 )
             self.edit_mapping_btn.pack(side="left", padx=(0, SPACE_1))
             self.more_btn.pack(side="left")
-            self.mirror_switch.configure(state="normal")
-        else:
-            self.mirror_switch.configure(state="disabled")
+        self.mirror_switch.configure(state="normal")
+        self.normal_frame.pack_forget()
+        self.normal_hint.pack_forget()
+        if profile.get("mode") == "uhid":
+            self.normal_frame.pack(fill="x", padx=SPACE_2, pady=SPACE_1, before=self.mirror_row_frame)
+            self.normal_hint.pack(fill="x", padx=SPACE_2, pady=(0, SPACE_1), before=self.mirror_row_frame)
 
         if self._controller_active:
             new_mode = profile.get("mode")
-            if new_mode != self._active_mode:
+            if new_mode != self._active_mode or (new_mode == "uhid" and previous_id != profile_id):
                 self._stop_session()
                 self._show_error(t("msg.mode_changed"))
             elif new_mode == "gamepad":
@@ -949,7 +974,15 @@ class PadKeyboardApp(ctk.CTk):
             mirror_quality=self.cfg.data.get("mirror_quality", "sedang"),
             mirror_presets=self.cfg.data.get("mirror_presets", {}),
             serial=serial,
+            normal_inputs=self.cfg.data["normal_inputs"],
         )
+
+    def _on_normal_inputs_changed(self) -> None:
+        self.cfg.data["normal_inputs"] = {key: bool(var.get()) for key, var in self.normal_vars.items()}
+        self.cfg.save()
+        self._refresh_status_ui()
+        self._update_scrcpy_summary()
+        self.home_page.refresh(controller_active=self._controller_active)
 
     def _current_device_status_short(self) -> str:
         if self._device_info is None:
@@ -1020,7 +1053,7 @@ class PadKeyboardApp(ctk.CTk):
         self.cfg.data["mirror_enabled"] = on_mir
         self.cfg.save()
         self._update_scrcpy_summary()
-        if self._controller_active and self._active_mode == "gamepad":
+        if self._controller_active:
             profile = self.cfg.get_profile(self.selected_profile_id)
             serial = self._device_info.serial if self._device_info else None
             self._restart_scrcpy_for_profile(self._current_scrcpy_args(profile, serial=serial), self._get_connection_type())
@@ -1031,22 +1064,19 @@ class PadKeyboardApp(ctk.CTk):
         self.cfg.data["mirror_quality"] = q_key
         self.cfg.save()
         self._update_scrcpy_summary()
-        if self._controller_active and self._active_mode == "gamepad" and self.mirror_var.get():
+        if self._controller_active and self.mirror_var.get():
             profile = self.cfg.get_profile(self.selected_profile_id)
             serial = self._device_info.serial if self._device_info else None
             self._restart_scrcpy_for_profile(self._current_scrcpy_args(profile, serial=serial), self._get_connection_type())
 
     def _update_scrcpy_summary(self) -> None:
         profile = self.cfg.get_profile(self.selected_profile_id)
-        if profile.get("mode") != "gamepad":
-            self.quality_menu.configure(state="disabled")
-            self.scrcpy_summary_lbl.configure(text=t("conn.summary_uhid"))
-            return
-
         if self.mirror_var.get():
             self.quality_menu.configure(state="normal")
             q_key = self.cfg.data.get("mirror_quality", "sedang")
-            if self._get_connection_type() == "wifi":
+            if profile.get("mode") == "uhid":
+                self.scrcpy_summary_lbl.configure(text=t("conn.summary_mirror_on", quality=self._quality_labels().get(q_key, q_key)))
+            elif self._get_connection_type() == "wifi":
                 self.scrcpy_summary_lbl.configure(text=t("conn.summary_mirror_wifi"))
             else:
                 q_lbl = self._quality_labels().get(q_key, q_key)
@@ -1054,7 +1084,9 @@ class PadKeyboardApp(ctk.CTk):
         else:
             self.quality_menu.configure(state="disabled")
             args = profile.get("scrcpy_args", [])
-            if self._get_connection_type() == "wifi":
+            if profile.get("mode") == "uhid":
+                self.scrcpy_summary_lbl.configure(text=normal_input_label(self.cfg.data["normal_inputs"]))
+            elif self._get_connection_type() == "wifi":
                 self.scrcpy_summary_lbl.configure(text=t("conn.summary_wifi_no_video"))
             elif "--keyboard=disabled" in args:
                 self.scrcpy_summary_lbl.configure(text=t("conn.summary_gamepad_only"))
@@ -1247,6 +1279,9 @@ class PadKeyboardApp(ctk.CTk):
 
         profile = self.cfg.get_profile(self.selected_profile_id)
         mode = profile.get("mode", "gamepad")
+        if mode == "uhid" and not normal_inputs_valid(self.cfg.data["normal_inputs"]):
+            self._show_error(t("normal.none"))
+            return
         if mode == "gamepad" and not has_any_mapping(profile):
             self._show_error(t("msg.empty_profile"))
             return
@@ -1254,7 +1289,8 @@ class PadKeyboardApp(ctk.CTk):
         conn_type = self._get_connection_type()
         mirror_enabled = bool(self.mirror_var.get())
         self._connecting = True
-        self._connect_cancel.clear()
+        self._connect_cancel = threading.Event()
+        cancel = self._connect_cancel
         self._refresh_status_ui()
         self._start_connecting_pulse()
 
@@ -1262,41 +1298,49 @@ class PadKeyboardApp(ctk.CTk):
             try:
                 dev = self.scrcpy.check_device(conn_type)
                 self.enqueue_ui(lambda d=dev: self._set_hp_connected(d))
-                if self._connect_cancel.is_set():
+                if cancel.is_set():
                     return
 
                 scrcpy_args = self._current_scrcpy_args(
                     profile, serial=dev.serial, mirror_enabled=mirror_enabled
                 )
-                self.scrcpy.start(
-                    scrcpy_args,
-                    connection_type=conn_type,
-                    on_unexpected_exit=lambda msg: self.enqueue_ui(lambda m=msg: self._on_scrcpy_unexpected_exit(m)),
-                )
+                with self._session_lock:
+                    if cancel.is_set():
+                        return
+                    self.scrcpy.start(
+                        scrcpy_args,
+                        connection_type=conn_type,
+                        on_unexpected_exit=lambda msg: self.enqueue_ui(lambda m=msg: self._on_scrcpy_unexpected_exit(m)),
+                    )
 
                 if mode == "gamepad" and self.startup_delay > 0:
                     deadline = time.monotonic() + self.startup_delay
                     while time.monotonic() < deadline:
-                        if self._connect_cancel.is_set() or not self.scrcpy.is_running:
+                        if cancel.is_set() or not self.scrcpy.is_running:
                             break
                         time.sleep(0.1)
 
-                if self._connect_cancel.is_set():
-                    self.scrcpy.stop()
+                if cancel.is_set():
                     return
 
                 if not self.scrcpy.is_running:
                     raise ScrcpyError(t("err.scrcpy_early_exit"))
 
-                if mode == "gamepad":
-                    self.engine.start(profile, on_stop=self._schedule_stop_from_hotkey)
-                else:
-                    self._register_uhid_hotkey()
+                with self._session_lock:
+                    if cancel.is_set():
+                        return
+                    if mode == "gamepad":
+                        self.engine.start(profile, on_stop=self._schedule_stop_from_hotkey)
+                    else:
+                        self._register_uhid_hotkey()
 
-                self.enqueue_ui(lambda m=mode: self._on_session_started(m))
+                self.enqueue_ui(lambda m=mode: None if cancel.is_set() else self._on_session_started(m))
             except (ScrcpyError, GamepadEngineError) as exc:
-                self.scrcpy.stop()
-                self.engine.stop()
+                with self._session_lock:
+                    if cancel.is_set():
+                        return
+                    self.scrcpy.stop()
+                    self.engine.stop()
                 msg = str(exc)
                 self.enqueue_ui(lambda m=msg: self._on_connect_failed(m))
 
@@ -1332,13 +1376,17 @@ class PadKeyboardApp(ctk.CTk):
             self._pulse_after_id = None
 
     def _restart_scrcpy_for_profile(self, new_args: list[str], connection_type: str = "usb") -> None:
+        cancel = self._connect_cancel
         def worker() -> None:
             try:
-                self.scrcpy.start(
-                    new_args,
-                    connection_type=connection_type,
-                    on_unexpected_exit=lambda msg: self.enqueue_ui(lambda m=msg: self._on_scrcpy_unexpected_exit(m)),
-                )
+                with self._session_lock:
+                    if cancel.is_set():
+                        return
+                    self.scrcpy.start(
+                        new_args,
+                        connection_type=connection_type,
+                        on_unexpected_exit=lambda msg: self.enqueue_ui(lambda m=msg: self._on_scrcpy_unexpected_exit(m)),
+                    )
             except ScrcpyError as exc:
                 msg = str(exc)
                 self.enqueue_ui(lambda m=msg: self._on_scrcpy_unexpected_exit(m))
@@ -1402,12 +1450,14 @@ class PadKeyboardApp(ctk.CTk):
         self.lift()
 
     def _stop_session(self) -> None:
+        self._connect_cancel.set()
         self._unregister_uhid_hotkey()
         self._unregister_f11_hotkey()
         self._hide_overlay()
         self._stop_connecting_pulse()
-        self.engine.stop()
-        self.scrcpy.stop()
+        with self._session_lock:
+            self.engine.stop()
+            self.scrcpy.stop()
         self._connecting = False
         self._controller_active = False
         self._active_mode = None
@@ -1450,7 +1500,8 @@ class PadKeyboardApp(ctk.CTk):
                 fonts=self.fonts,
                 on_position_saved=self._save_overlay_coords,
             )
-        profile = self.cfg.get_profile(self.selected_profile_id)
+        profile = dict(self.cfg.get_profile(self.selected_profile_id))
+        profile["normal_inputs"] = self.cfg.data["normal_inputs"]
         opacity_pct = int(self.cfg.data.get("overlay_opacity", 95))
         self._overlay.refresh(
             profile=profile,
@@ -1512,6 +1563,16 @@ class PadKeyboardApp(ctk.CTk):
         self.lift()
 
     def _refresh_status_ui(self) -> None:
+        normal = self.cfg.get_profile(self.selected_profile_id).get("mode") == "uhid"
+        valid = not normal or normal_inputs_valid(self.cfg.data["normal_inputs"])
+        self.start_btn.configure(state="normal" if valid or self._controller_active or self._connecting else "disabled")
+        for key, check in self.normal_checks.items():
+            check.configure(text=t("normal." + key), text_color=COLORS["text"],
+                            fg_color=COLORS["accent"], hover_color=COLORS["accent_hover"],
+                            border_color=COLORS["border"],
+                            state="disabled" if self._controller_active or self._connecting else "normal")
+        self.normal_hint.configure(text=t("normal.focus") if valid else t("normal.none"),
+                                   text_color=COLORS["text_muted"] if valid else COLORS["warning"])
         if self._connecting:
             self.ctrl_dot.configure(fg_color=COLORS["warning"])
             self.ctrl_status_lbl.configure(
@@ -1835,7 +1896,7 @@ class PadKeyboardApp(ctk.CTk):
         for aid in (self._poll_after_id, self._probe_after_id, self._help_after_id):
             if aid is not None:
                 try:
-                    self.after_cancel(aid)
+                    self.tk.call("after", "cancel", aid)
                 except Exception:
                     pass
         self._poll_after_id = None
@@ -1844,12 +1905,13 @@ class PadKeyboardApp(ctk.CTk):
         try:
             for pending in self.tk.eval("after info").split():
                 try:
-                    self.after_cancel(pending)
+                    self.tk.call("after", "cancel", pending)
                 except Exception:
                     pass
         except Exception:
             pass
-        self.engine.stop()
-        self.scrcpy.stop()
+        with self._session_lock:
+            self.engine.stop()
+            self.scrcpy.stop()
         log_app_stop()
         self.destroy()

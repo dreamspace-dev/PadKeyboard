@@ -136,21 +136,36 @@ def parse_adb_devices(output: str) -> list[DeviceInfo]:
     return devices
 
 
+def normal_inputs_valid(inputs: dict[str, bool]) -> bool:
+    return bool(inputs.get("keyboard") or inputs.get("mouse"))
+
+
 def build_scrcpy_args(
     profile: dict[str, Any],
     mirror_enabled: bool,
     mirror_quality: str,
     mirror_presets: dict[str, list[str]],
     serial: str | None = None,
+    normal_inputs: dict[str, bool] | None = None,
 ) -> list[str]:
     """Build scrcpy CLI arguments with optional `-s <serial>`, profile args, and mirror preset."""
     base_args = list(profile.get("scrcpy_args", ["--no-video", "--no-audio", "-G"]))
-    if profile.get("mode") != "gamepad" or not mirror_enabled:
+    if profile.get("mode") == "uhid":
+        inputs = normal_inputs if normal_inputs is not None else {"keyboard": True, "mouse": True}
+        base_args = [a for a in base_args if not a.startswith(("--keyboard=", "--mouse="))]
+        base_args.extend("--" + key + ("=uhid" if inputs.get(key) else "=disabled")
+                         for key in ("keyboard", "mouse"))
+        if not mirror_enabled and "--no-video" not in base_args:
+            base_args.append("--no-video")
+    if profile.get("mode") not in ("gamepad", "uhid") or not mirror_enabled:
         args = base_args
     else:
-        args = [arg for arg in base_args if arg != "--no-video"]
+        args = [arg for arg in base_args if arg not in ("--no-video", "--no-video-playback")]
         preset_args = mirror_presets.get(mirror_quality) or mirror_presets.get("sedang") or []
-        args = args + list(preset_args)
+        for option in preset_args:
+            name = option.split("=", 1)[0]
+            args = [arg for arg in args if arg.split("=", 1)[0] != name]
+            args.append(option)
 
     if serial:
         return ["-s", serial] + args
@@ -414,7 +429,7 @@ class ScrcpyManager:
             return
         returncode = proc.wait()
         with self._lock:
-            expected = self._expected_stop
+            expected = self._expected_stop or self._proc is not proc
             if self._proc is proc:
                 self._proc = None
 

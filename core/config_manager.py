@@ -15,7 +15,7 @@ from typing import Any
 
 from i18n import t
 
-CONFIG_VERSION = 4
+CONFIG_VERSION = 5
 BUILTIN_PROFILE_IDS = frozenset({"naruto", "pes2018", "normal_kb_mouse"})
 OVERRIDE_FIELDS = ("buttons", "left_stick", "right_stick", "combos", "labels")
 INVALID_NAME_CHARS = set('<>:"/\\|?*')
@@ -242,6 +242,7 @@ class ConfigManager:
             "active_profile": self._defaults.get("active_profile", "naruto"),
             "mirror_enabled": bool(self._defaults.get("mirror_enabled", False)),
             "mirror_quality": self._defaults.get("mirror_quality", "sedang"),
+            "normal_inputs": {"keyboard": True, "mouse": True},
             "connection_type": "usb",
             "last_wifi_ip": "",
             "theme_mode": "auto",
@@ -393,6 +394,10 @@ class ConfigManager:
             "active_profile": self._user_data.get("active_profile", "naruto"),
             "mirror_enabled": bool(self._user_data.get("mirror_enabled", False)),
             "mirror_quality": self._user_data.get("mirror_quality", "sedang"),
+            "normal_inputs": {
+                key: bool(self._user_data.get("normal_inputs", {}).get(key, True))
+                for key in ("keyboard", "mouse")
+            },
             "connection_type": conn_type,
             "last_wifi_ip": str(self._user_data.get("last_wifi_ip", "")).strip(),
             "theme_mode": theme_mode,
@@ -446,6 +451,15 @@ class ConfigManager:
                 self.save()
                 return self._data
 
+            if version == 4:
+                if not isinstance(loaded.get("builtin_overrides"), dict) or not isinstance(loaded.get("custom_profiles"), dict):
+                    raise ValueError("Struktur config.json v4 tidak valid.")
+                self._user_data = loaded
+                self._user_data.setdefault("normal_inputs", {"keyboard": True, "mouse": True})
+                self._rebuild_merged_data()
+                self.save()
+                return self._data
+
             if (
                 version != CONFIG_VERSION
                 or not isinstance(loaded.get("builtin_overrides"), dict)
@@ -475,6 +489,7 @@ class ConfigManager:
                 "active_profile",
                 "mirror_enabled",
                 "mirror_quality",
+                "normal_inputs",
                 "connection_type",
                 "last_wifi_ip",
                 "theme_mode",

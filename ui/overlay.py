@@ -8,7 +8,7 @@ from typing import Any, Callable
 import customtkinter as ctk
 
 from core.config_manager import format_key_display, normalize_keys
-from i18n import resolve_label, t
+from i18n import resolve_label, t, normal_input_label
 from theme import COLORS, CORNER_RADIUS, SPACE_1, SPACE_2
 from ui.labels import format_button_list, format_button_name
 
@@ -28,7 +28,7 @@ def build_overlay_sections(
 ) -> list[tuple[str, list[tuple[str, str]]]]:
     """Build grouped (section_title, [(key_text, description)]) rows for the overlay."""
     if profile.get("mode") != "gamepad":
-        return [(t("ov.sec_normal"), [(t("ov.normal_key"), t("ov.normal_desc"))])]
+        return [(t("ov.sec_normal"), [(normal_input_label(profile.get("normal_inputs", {"keyboard": True, "mouse": True})), t("ov.normal_desc"))])]
 
     labels = profile.get("labels", {}) or {}
     sections: list[tuple[str, list[tuple[str, str]]]] = []
@@ -210,7 +210,7 @@ class OverlayWindow(ctk.CTkToplevel):
         if profile.get("mode") != "gamepad":
             ctk.CTkLabel(
                 self.body_frame,
-                text=t("ov.normal_body"),
+                text=normal_input_label(profile.get("normal_inputs", {"keyboard": True, "mouse": True})) + "\n" + t("normal.focus"),
                 font=self.fonts["small"],
                 text_color=COLORS["text"],
                 justify="left",
