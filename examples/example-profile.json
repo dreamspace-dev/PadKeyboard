@@ -1,0 +1,22 @@
+{
+  "format": "padkeyboard-profile",
+  "format_version": 1,
+  "name": "Example Game",
+  "description": "A sample gamepad layout",
+  "connection": "gamepad_only",
+  "buttons": {
+    "A": ["k"],
+    "B": ["shift+j"]
+  },
+  "left_stick": {
+    "up": ["w"],
+    "down": ["s"],
+    "left": ["a"],
+    "right": ["d"]
+  },
+  "right_stick": {},
+  "combos": [
+    {"key": "u", "buttons": ["LB", "Y"], "label": "Action"}
+  ],
+  "labels": {"A": "Jump"}
+}

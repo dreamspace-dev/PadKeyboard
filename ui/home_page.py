@@ -27,6 +27,7 @@ class HomePage(ctk.CTkFrame):
         on_start_continue: Callable[[str], None],
         on_new_game: Callable[[], None],
         on_check_device: Callable[[], None],
+        on_import_profile: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(master, fg_color=COLORS["background"], corner_radius=0)
         self.cfg = config_manager
@@ -36,6 +37,7 @@ class HomePage(ctk.CTkFrame):
         self.on_start_continue = on_start_continue
         self.on_new_game = on_new_game
         self.on_check_device = on_check_device
+        self.on_import_profile = on_import_profile
 
         self._continue_profile_id: str = ""
         self._device_connected: bool = False
@@ -166,6 +168,12 @@ class HomePage(ctk.CTkFrame):
             command=self.on_new_game,
         )
         self.new_game_hdr_btn.pack(side="right")
+        self.import_hdr_btn = ctk.CTkButton(
+            games_hdr, text=t("profile.import"), height=SPACE_3, corner_radius=CORNER_RADIUS,
+            fg_color="transparent", hover_color=COLORS["surface_hover"],
+            text_color=COLORS["accent_text"], font=small_bold, command=self.on_import_profile,
+        )
+        self.import_hdr_btn.pack(side="right", padx=(0, SPACE_1))
 
         self.games_grid = ctk.CTkFrame(self.scroll, fg_color="transparent")
         self.games_grid.pack(fill="x", pady=(0, SPACE_2))
@@ -216,6 +224,8 @@ class HomePage(ctk.CTkFrame):
             text_color=COLORS["accent_text"],
             hover_color=COLORS["surface_hover"],
         )
+        self.import_hdr_btn.configure(text=t("profile.import"), text_color=COLORS["accent_text"],
+                                      hover_color=COLORS["surface_hover"])
 
         # Resolve Continue profile (active game, or first gamepad profile if active is UHID)
         active_id = self.cfg.get_active_profile_id()

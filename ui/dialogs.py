@@ -42,12 +42,14 @@ class NewGameDialog(ctk.CTkToplevel):
         fonts: dict[str, tuple],
         on_created: Callable[[str], None],
         default_source_id: str | None = None,
+        on_import: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(parent)
         self.cfg = cfg
         self.fonts = fonts
         self.on_created = on_created
         self._default_source_id = default_source_id
+        self.on_import = on_import
 
         self.title(t("dlg.new_game_win"))
         self.resizable(False, False)
@@ -98,6 +100,14 @@ class NewGameDialog(ctk.CTkToplevel):
         ctk.CTkLabel(
             content, text=t("dlg.new_game_title"), font=self.fonts["brand"], text_color=COLORS["text"], anchor="w"
         ).pack(fill="x", pady=(0, SPACE_2))
+
+        if self.on_import:
+            ctk.CTkButton(
+                content, text=t("profile.import"), corner_radius=CORNER_RADIUS,
+                fg_color=COLORS["surface"], hover_color=COLORS["surface_hover"],
+                text_color=COLORS["text"], font=self.fonts["body_bold"],
+                command=lambda: (self.destroy(), self.on_import()),
+            ).pack(fill="x", pady=(0, SPACE_2))
 
         ctk.CTkLabel(
             content, text=t("dlg.game_name_lbl"), font=self.fonts["small"], text_color=COLORS["text_muted"], anchor="w"

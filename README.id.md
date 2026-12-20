@@ -62,6 +62,14 @@ PadKeyboard membaca input keyboard laptop. ViGEmBus menyediakan kontroler virtua
 3. Buka **Atur Tombol**, klik sel tombol keyboard, tahan hingga 3 tombol sekaligus lalu lepas untuk menyimpan (`Esc` batal; `F11`/`F12` dipakai aplikasi). Anda juga bisa mengisi kolom **Fungsi** agar tampil di overlay.
 4. Pengaturan pengguna dan profil custom disimpan di `%APPDATA%\PadKeyboard\config.json`.
 
+## Impor dan bagikan profil
+
+Pilih **Impor profil** di Beranda atau dialog Game baru. Pilih berkas JSON
+atau tempel JSON, tinjau pemetaan dan konflik, lalu impor sebagai game custom.
+**Salin prompt AI** menyediakan prompt bahasa Inggris untuk membuat profil
+melalui chat. Gunakan **Ekspor profil** di menu Lainnya pada game custom untuk
+menyimpan JSON yang dapat dibagikan. Lihat [panduan format](docs/profile-format.md).
+
 ## Cara Build dari Sumber
 
 1. Jalankan `pip install -r requirements.txt`.

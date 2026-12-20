@@ -62,6 +62,14 @@ PadKeyboard reads your laptop keyboard input. ViGEmBus provides a virtual Xbox 3
 3. Click **Map Buttons**, click a keycap cell, hold up to 3 keys, and release to bind (`Esc` cancels; `F11`/`F12` are reserved). Optionally fill the **Function** column for the overlay.
 4. User settings and custom profiles are stored in `%APPDATA%\PadKeyboard\config.json`.
 
+## Import and share profiles
+
+Choose **Import profile** on Home or in the New game dialog. Select a JSON file
+or paste JSON, review the mappings and conflicts, then import it as a custom
+game. **Copy AI prompt** gives you a ready-to-use English prompt for creating
+a profile in chat. Use **Export profile** in a custom game's More menu to
+save a JSON file for sharing. See the [format guide](docs/profile-format.md).
+
 ## Building from Source
 
 1. Run `pip install -r requirements.txt`.

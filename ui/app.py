@@ -43,6 +43,10 @@ from theme import (
 )
 from ui.about_page import AboutPage
 from ui.dialogs import ConfirmDialog, ErrorReportDialog, NewGameDialog, RenameGameDialog
+from ui.profile_dialog import ImportProfileDialog
+from core.profile_transfer import export_profile
+from tkinter import TclError, filedialog
+from pathlib import Path
 from ui.help_dialog import HelpDialog
 from ui.home_page import HomePage
 from ui.mapping_page import MappingPage
@@ -110,6 +114,7 @@ class PadKeyboardApp(ctk.CTk):
         self._poll_after_id: str | None = None
         self._probe_after_id: str | None = None
         self._help_after_id: str | None = None
+        self._theme_after_id: str | None = None
         self._ui_queue: queue.SimpleQueue[Callable[[], None]] = queue.SimpleQueue()
         self._sidebar_items: dict[str, tuple[ctk.CTkButton, ctk.CTkFrame]] = {}
         self._sidebar_section_labels: list[ctk.CTkLabel] = []
@@ -308,6 +313,7 @@ class PadKeyboardApp(ctk.CTk):
             on_open_profile=self._open_profile_from_home,
             on_start_continue=self._start_from_home,
             on_new_game=self._open_new_game_dialog,
+            on_import_profile=self._open_import_profile,
             on_check_device=self._probe_device_async,
         )
 
@@ -1128,6 +1134,7 @@ class PadKeyboardApp(ctk.CTk):
             self.fonts,
             on_created=self._on_custom_game_created,
             default_source_id=default_src,
+            on_import=self._open_import_profile,
         )
         self.motion.fade_in_window(dlg, target_alpha=1.0, duration_ms=150, anim_name="dialog_fade_in")
 
@@ -1180,6 +1187,7 @@ class PadKeyboardApp(ctk.CTk):
         if is_custom:
             add_item(t("action.rename"), self._rename_current_game)
             add_item(t("action.duplicate"), self._duplicate_current_game)
+            add_item(t("profile.export"), self._export_current_profile)
             add_item(t("action.delete"), self._delete_current_game, danger=True)
         else:
             add_item(t("action.duplicate"), self._duplicate_current_game)
@@ -1206,6 +1214,24 @@ class PadKeyboardApp(ctk.CTk):
         if self.cfg.is_custom_profile(self.selected_profile_id):
             dlg = RenameGameDialog(self, self.cfg, self.selected_profile_id, self.fonts, on_renamed=self._on_profiles_changed)
             self.motion.fade_in_window(dlg, target_alpha=1.0, duration_ms=150, anim_name="dialog_fade_in")
+
+    def _open_import_profile(self) -> None:
+        dlg = ImportProfileDialog(self, self.cfg, self.fonts, self._on_custom_game_created)
+        self.motion.fade_in_window(dlg, target_alpha=1.0, duration_ms=150, anim_name="dialog_fade_in")
+
+    def _export_current_profile(self) -> None:
+        profile = self.cfg.get_profile(self.selected_profile_id)
+        try:
+            data = export_profile(profile)
+            path = filedialog.asksaveasfilename(parent=self, defaultextension=".json",
+                                               initialfile=profile["name"] + ".json",
+                                               filetypes=[(t("profile.file_type"), "*.json")])
+            if path:
+                Path(path).write_text(data, encoding="utf-8")
+        except ConfigError as exc:
+            self._show_error(str(exc))
+        except OSError:
+            self._show_error(t("profile.write_error"))
 
     def _duplicate_current_game(self) -> None:
         try:
@@ -1706,6 +1732,22 @@ class PadKeyboardApp(ctk.CTk):
             self.cfg.save()
 
     def _on_theme_changed(self, mode: str) -> None:
+        """Wait until the segmented button has finished handling its click."""
+        if self._closing:
+            return
+        if self._theme_after_id is not None:
+            self.after_cancel(self._theme_after_id)
+        self._theme_after_id = self.after(0, lambda: self._apply_scheduled_theme(mode))
+
+    def _apply_scheduled_theme(self, mode: str) -> None:
+        self._theme_after_id = None
+        if self._closing:
+            return
+        try:
+            if not self.winfo_exists() or not self.settings_page.winfo_exists():
+                return
+        except TclError:
+            return
         self.apply_theme_live(mode)
 
     def _on_language_changed(self, lang: str) -> None:
@@ -1893,7 +1935,7 @@ class PadKeyboardApp(ctk.CTk):
         self._unregister_uhid_hotkey()
         self._unregister_f11_hotkey()
         self._hide_overlay()
-        for aid in (self._poll_after_id, self._probe_after_id, self._help_after_id):
+        for aid in (self._poll_after_id, self._probe_after_id, self._help_after_id, self._theme_after_id):
             if aid is not None:
                 try:
                     self.tk.call("after", "cancel", aid)
@@ -1902,6 +1944,7 @@ class PadKeyboardApp(ctk.CTk):
         self._poll_after_id = None
         self._probe_after_id = None
         self._help_after_id = None
+        self._theme_after_id = None
         try:
             for pending in self.tk.eval("after info").split():
                 try:

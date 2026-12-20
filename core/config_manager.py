@@ -700,8 +700,8 @@ class ConfigManager:
         self._rebuild_merged_data()
         self.save()
 
-    def _collect_key_targets(self, profile_id: str) -> dict[str, list[str]]:
-        profile = self.get_profile(profile_id)
+    def _collect_key_targets(self, profile_id: str | dict[str, Any]) -> dict[str, list[str]]:
+        profile = self.get_profile(profile_id) if isinstance(profile_id, str) else profile_id
         if profile.get("mode") != "gamepad":
             return {}
 
@@ -732,7 +732,7 @@ class ConfigManager:
 
         return key_targets
 
-    def find_conflicts(self, profile_id: str) -> dict[str, list[str]]:
+    def find_conflicts(self, profile_id: str | dict[str, Any]) -> dict[str, list[str]]:
         """Return {canonical_key_expr: [target_names]} for exact duplicate bindings."""
         key_targets = self._collect_key_targets(profile_id)
         dpad_stick_pairs = {
@@ -751,7 +751,7 @@ class ConfigManager:
             conflicts[k] = targets
         return conflicts
 
-    def find_combo_overlaps(self, profile_id: str) -> list[str]:
+    def find_combo_overlaps(self, profile_id: str | dict[str, Any]) -> list[str]:
         """Return informational notes when a multi-key combo shares keys with single bindings."""
         key_targets = self._collect_key_targets(profile_id)
         single_keys = {k for k in key_targets if "+" not in k}

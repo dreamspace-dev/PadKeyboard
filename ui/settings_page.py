@@ -313,8 +313,13 @@ class SettingsPage(ctk.CTkFrame):
         self.op_val_lbl.configure(text_color=COLORS["text_muted"])
 
         t_map = self._theme_labels()
-        self.theme_seg.configure(values=[t_map["auto"], t_map["dark"], t_map["light"]])
-        self.theme_var.set(t_map.get(self.cfg.data.get("theme_mode", "auto"), t_map["auto"]))
+        theme_values = [t_map["auto"], t_map["dark"], t_map["light"]]
+        # Setting values recreates the internal buttons, even when unchanged.
+        if self.theme_seg.cget("values") != theme_values:
+            self.theme_seg.configure(values=theme_values)
+        selected_theme = t_map.get(self.cfg.data.get("theme_mode", "auto"), t_map["auto"])
+        if self.theme_var.get() != selected_theme:
+            self.theme_var.set(selected_theme)
 
         p_map = self._pos_labels()
         self.pos_menu.configure(values=list(p_map.values()))

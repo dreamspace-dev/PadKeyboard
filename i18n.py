@@ -752,6 +752,89 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 }
 
 
+TRANSLATIONS["en"].update({
+    "profile.import": "Import profile",
+    "profile.export": "Export profile",
+    "profile.copy_prompt": "Copy AI prompt",
+    "profile.prompt_copied": "AI prompt copied to clipboard.",
+    "profile.import_title": "Import game profile",
+    "profile.choose_file": "Choose JSON file",
+    "profile.paste": "Paste JSON",
+    "profile.preview": "Preview",
+    "profile.confirm": "Import",
+    "profile.hint": "Copy the AI prompt into a chat, answer its questions, then paste the JSON here.",
+    "profile.preview_title": "Review profile",
+    "profile.name": "Profile name",
+    "profile.summary": "{count} mapped targets",
+    "profile.no_warnings": "No conflicts found.",
+    "profile.conflicts": "Conflicts",
+    "profile.exported": "Profile exported.",
+    "profile.file_type": "JSON profile",
+    "profile.error_at": "{path}: {message}",
+    "profile.expected_object": "expected an object",
+    "profile.unknown_field": "unknown field",
+    "profile.expected_text": "expected text up to {max} characters",
+    "profile.invalid_binding": "expected one to three distinct keys joined with +",
+    "profile.reserved_key": "{key} is reserved by the application",
+    "profile.unknown_key": "unknown key '{key}'",
+    "profile.too_complex": "JSON exceeds the nesting or item limit",
+    "profile.invalid_json": "invalid JSON or UTF-8 text",
+    "profile.too_large": "profile exceeds 64 KB",
+    "profile.invalid_format": "expected padkeyboard-profile",
+    "profile.invalid_version": "unsupported format version",
+    "profile.invalid_connection": "expected gamepad_only or standard",
+    "profile.expected_list": "expected a list of at most {max} items",
+    "profile.invalid_buttons": "expected at least two distinct gamepad button names",
+    "profile.read_error": "could not read the file",
+    "profile.write_error": "could not save the file",
+    "profile.unsupported_export": "version 1 cannot export this mode or profiles with macros",
+    "profile.ai_prompt": """Create a PadKeyboard game profile. Ask me which game and which keys I want, then output ONLY the JSON.
+Use format "padkeyboard-profile" and format_version 1. Required fields are format, format_version, name (max 30 characters), connection (gamepad_only or standard). Optional fields are description (max 200), buttons, left_stick, right_stick, combos and labels.
+Buttons map gamepad names to lists of keyboard bindings. Stick directions up, down, left and right use the same lists. A binding can combine up to 3 keys with +, such as shift+k. Avoid F11 and F12. Examples of keyboard keys are k, space, ctrl, shift, alt and up.
+Gamepad names are {buttons}. Each combo has key, buttons (a list of at least two gamepad names), and an optional label (max 24). Labels map gamepad names or left_stick and right_stick to text of at most 24 characters. Do not add other fields, macros or raw command arguments.
+Example
+{example}""",
+})
+TRANSLATIONS["id"].update({
+    "profile.import": "Impor profil",
+    "profile.export": "Ekspor profil",
+    "profile.copy_prompt": "Salin prompt AI",
+    "profile.prompt_copied": "Prompt AI disalin ke clipboard.",
+    "profile.import_title": "Impor profil game",
+    "profile.choose_file": "Pilih berkas JSON",
+    "profile.paste": "Tempel JSON",
+    "profile.preview": "Pratinjau",
+    "profile.confirm": "Impor",
+    "profile.hint": "Salin prompt AI ke chat, jawab pertanyaannya, lalu tempel JSON di sini.",
+    "profile.preview_title": "Tinjau profil",
+    "profile.name": "Nama profil",
+    "profile.summary": "{count} target terpetakan",
+    "profile.no_warnings": "Tidak ada konflik.",
+    "profile.conflicts": "Konflik",
+    "profile.exported": "Profil diekspor.",
+    "profile.file_type": "Profil JSON",
+    "profile.error_at": "{path}: {message}",
+    "profile.expected_object": "harus berupa objek",
+    "profile.unknown_field": "field tidak dikenal",
+    "profile.expected_text": "harus berupa teks maksimal {max} karakter",
+    "profile.invalid_binding": "gunakan satu sampai tiga tombol berbeda dengan pemisah +",
+    "profile.reserved_key": "{key} dipakai oleh aplikasi",
+    "profile.unknown_key": "tombol tidak dikenal '{key}'",
+    "profile.too_complex": "JSON melebihi batas kedalaman atau jumlah item",
+    "profile.invalid_json": "JSON atau teks UTF-8 tidak valid",
+    "profile.too_large": "profil melebihi 64 KB",
+    "profile.invalid_format": "harus padkeyboard-profile",
+    "profile.invalid_version": "versi format tidak didukung",
+    "profile.invalid_connection": "harus gamepad_only atau standard",
+    "profile.expected_list": "harus berupa daftar maksimal {max} item",
+    "profile.invalid_buttons": "gunakan minimal dua nama tombol gamepad yang berbeda",
+    "profile.read_error": "berkas tidak dapat dibaca",
+    "profile.write_error": "berkas tidak dapat disimpan",
+    "profile.unsupported_export": "versi 1 tidak dapat mengekspor mode ini atau profil dengan makro",
+    "profile.ai_prompt": TRANSLATIONS["en"]["profile.ai_prompt"],
+})
+
+
 def set_language(lang: str) -> str:
     """Set active UI language ('en' or 'id') and return the resolved code."""
     global _CURRENT_LANG
@@ -765,7 +848,7 @@ def get_language() -> str:
     return _CURRENT_LANG
 
 
-def t(key: str, **kwargs: Any) -> str:
+def t(key: str, /, **kwargs: Any) -> str:
     """Translate a key in the active language, formatting placeholders if supplied."""
     table = TRANSLATIONS.get(_CURRENT_LANG, TRANSLATIONS["en"])
     text = table.get(key) or TRANSLATIONS["en"].get(key) or key
