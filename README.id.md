@@ -2,6 +2,24 @@
 
 PadKeyboard mengubah keyboard laptop Windows menjadi kontroler virtual Xbox 360 untuk game di HP Android melalui `scrcpy` (USB atau Wi-Fi).
 
+## Unduhan
+
+Unduh rilis dari [halaman rilis GitHub](https://github.com/dreamspace-dev/PadKeyboard/releases). Installer belum ditandatangani sehingga SmartScreen dapat muncul. Versi ini baru diuji pada satu PC Windows dengan satu HP Android. Laporkan masalah melalui GitHub Issues dan sertakan log setelah memeriksa data pribadi.
+
+## Cara kerja
+
+PadKeyboard membaca input keyboard laptop. ViGEmBus menyediakan kontroler virtual Xbox 360 dari input tersebut. scrcpy meneruskan input kontroler ke HP Android.
+
+## Tangkapan layar
+
+![Beranda tema gelap](docs/screenshots/home-dark.png)
+
+![Beranda tema terang](docs/screenshots/home-light.png)
+
+![Overlay panduan tombol](docs/screenshots/overlay.png)
+
+![Pengaturan pemetaan tombol](docs/screenshots/buttons.png)
+
 ## Fitur
 
 - **Beranda**: Kartu `Lanjutkan` untuk game terakhir, status koneksi, serta daftar game dan mode.
@@ -46,7 +64,7 @@ PadKeyboard mengubah keyboard laptop Windows menjadi kontroler virtual Xbox 360 
 
 ## Cara Build dari Sumber
 
-1. Pasang dependensi Python (`customtkinter`, `vgamepad`, `keyboard`, `pillow`, `pyinstaller`).
+1. Jalankan `pip install -r requirements.txt`.
 2. Unduh biner vendor sesuai panduan di [vendor/README.md](vendor/README.md).
 3. Jalankan `.\build.ps1` dari folder utama repositori untuk menghasilkan `dist\PadKeyboard\PadKeyboard.exe` (mode windowed, onedir).
 4. Untuk membuat installer Windows, pasang **Inno Setup 7.1.1** (situs resmi: https://jrsoftware.org/isdl.php) lalu jalankan:

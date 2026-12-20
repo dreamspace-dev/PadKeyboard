@@ -34,3 +34,7 @@ screenshot*/
 # Vendor installers/binaries (keep only vendor/README.md)
 vendor/*
 !vendor/README.md
+
+# Published documentation screenshots
+!docs/screenshots/
+!docs/screenshots/*.png

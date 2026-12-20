@@ -2,6 +2,24 @@
 
 PadKeyboard turns a Windows laptop keyboard into a virtual Xbox 360 gamepad for Android phone games over `scrcpy` (USB or Wi-Fi).
 
+## Download
+
+Get releases from the [GitHub releases page](https://github.com/dreamspace-dev/PadKeyboard/releases). The unsigned installer may trigger SmartScreen. This version has only been tested on one Windows PC with one Android phone. Report issues through GitHub Issues and attach the log after checking it for personal information.
+
+## How it works
+
+PadKeyboard reads your laptop keyboard input. ViGEmBus provides a virtual Xbox 360 gamepad from that input. scrcpy forwards the gamepad input to your Android phone.
+
+## Screenshots
+
+![Home in dark theme](docs/screenshots/home-dark.png)
+
+![Home in light theme](docs/screenshots/home-light.png)
+
+![In-game key guide](docs/screenshots/overlay.png)
+
+![Button mapping settings](docs/screenshots/buttons.png)
+
 ## Features
 
 - **Home dashboard**: Quick `Continue` card for your last game, connection status, and game/mode cards.
@@ -46,7 +64,7 @@ PadKeyboard turns a Windows laptop keyboard into a virtual Xbox 360 gamepad for 
 
 ## Building from Source
 
-1. Install Python dependencies (`customtkinter`, `vgamepad`, `keyboard`, `pillow`, `pyinstaller`).
+1. Run `pip install -r requirements.txt`.
 2. Download the required vendor binaries as described in [vendor/README.md](vendor/README.md).
 3. Run `.\build.ps1` from the repository root to produce `dist\PadKeyboard\PadKeyboard.exe` (windowed, onedir).
 4. To build the Windows installer, install **Inno Setup 7.1.1** (official site: https://jrsoftware.org/isdl.php) and run:

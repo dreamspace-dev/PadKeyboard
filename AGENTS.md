@@ -1,5 +1,5 @@
 # PadKeyboard - agent rules
-- Read PRD.md, DESIGN.md and CATATAN.md before changing anything. DESIGN.md is the source of truth for UI.
+- Read docs/PRD.md, DESIGN.md and CATATAN.md before changing anything. DESIGN.md is the source of truth for UI.
 - Stack: Python, CustomTkinter UI, vgamepad (ViGEmBus), keyboard, scrcpy/adb in vendor/. Logic lives in core/, views in ui/.
 - UI: use tokens from theme.py only (no hardcoded colors or sizes). All user-facing text goes through i18n.py (English default, Indonesian optional, live switching without restart). No emoji, gradients, glow, or uniform card stacks. Animation rules are in DESIGN.md.
 - Config: user config lives in %APPDATA%\PadKeyboard and is versioned (config_version) with migrations and tests. Tests must NEVER touch the real %APPDATA%; use temp directories.
