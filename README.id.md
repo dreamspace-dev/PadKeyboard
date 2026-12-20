@@ -1,88 +1,111 @@
-# PadKeyboard
+<div align="center">
 
-PadKeyboard mengubah keyboard laptop Windows menjadi kontroler virtual Xbox 360 untuk game di HP Android melalui `scrcpy` (USB atau Wi-Fi).
+[![English](https://img.shields.io/badge/ENGLISH-555555?style=for-the-badge)](README.md)
+[![Indonesia](https://img.shields.io/badge/INDONESIA-228047?style=for-the-badge)](README.id.md)
 
-## Unduhan
+<h1>PadKeyboard</h1>
 
-Unduh rilis dari [halaman rilis GitHub](https://github.com/dreamspace-dev/PadKeyboard/releases). Installer belum ditandatangani sehingga SmartScreen dapat muncul. Versi ini baru diuji pada satu PC Windows dengan satu HP Android. Laporkan masalah melalui GitHub Issues dan sertakan log setelah memeriksa data pribadi.
+<p>Ubah keyboard laptop menjadi gamepad virtual Xbox 360 untuk game Android.</p>
 
-## Cara kerja
+[![Lisensi](https://img.shields.io/badge/License-MIT-228047)](https://github.com/dreamspace-dev/PadKeyboard)
+[![Rilis terbaru](https://img.shields.io/github/v/release/dreamspace-dev/PadKeyboard?label=Rilis%20terbaru)](https://github.com/dreamspace-dev/PadKeyboard)
+[![Platform](https://img.shields.io/badge/Platform-Windows-555555)](https://github.com/dreamspace-dev/PadKeyboard)
+[![Python](https://img.shields.io/badge/Python-3-3776AB)](https://github.com/dreamspace-dev/PadKeyboard)
+[![Unduh](https://img.shields.io/badge/Download-Releases-228047)](https://github.com/dreamspace-dev/PadKeyboard)
+[![Issues](https://img.shields.io/github/issues/dreamspace-dev/PadKeyboard)](https://github.com/dreamspace-dev/PadKeyboard)
 
-PadKeyboard membaca input keyboard laptop. ViGEmBus menyediakan kontroler virtual Xbox 360 dari input tersebut. scrcpy meneruskan input kontroler ke HP Android.
+</div>
 
-## Tangkapan layar
+## Yang bisa kamu unduh
 
-![Beranda tema gelap](docs/screenshots/home-dark.png)
+Unduh installer Windows dari [GitHub Releases](https://github.com/dreamspace-dev/PadKeyboard/releases).
+Installer belum ditandatangani, sehingga Windows SmartScreen dapat menampilkan
+peringatan penerbit tidak dikenal. Versi ini baru diuji pada satu PC Windows
+dengan satu HP Android.
 
-![Beranda tema terang](docs/screenshots/home-light.png)
+Laporkan masalah melalui [GitHub Issues](https://github.com/dreamspace-dev/PadKeyboard/issues).
+Sertakan `%APPDATA%\PadKeyboard\logs\padkeyboard.log` setelah memeriksa data pribadi di dalamnya.
 
-![Overlay panduan tombol](docs/screenshots/overlay.png)
+## Mengapa Aplikasi Ini Dibuat
 
-![Pengaturan pemetaan tombol](docs/screenshots/buttons.png)
+Banyak game yang dimainkan di Android melalui port, emulasi, atau lingkungan
+game PC dirancang untuk kontroler konsol. PES, seri Naruto: Ultimate Ninja
+Storm, GTA V, dan Minecraft Dungeons adalah contoh game yang dapat terbantu
+oleh input kontroler.
+
+Saya punya HP Android untuk menjalankan game, tanpa stik PlayStation atau Xbox
+fisik. Laptop yang tersedia berasal dari era 2010-an dan tidak kuat menjalankan
+game Windows berat. PadKeyboard memakai keyboard laptop itu sebagai gamepad
+virtual Xbox 360 melalui ViGEmBus dan scrcpy saat game berjalan di HP.
+
+Saya sudah memakainya dengan baik untuk game di GameHub, termasuk Assassin's
+Creed dan Call of Duty. Kompatibilitas dapat berbeda menurut game dan pengaturan.
+
+## Mode
+
+| | Virtual Gamepad Mode | Keyboard + Mouse Normal Mode |
+| --- | --- | --- |
+| Kegunaan | Game dengan dukungan kontroler | Aplikasi dan game dengan input keyboard dan mouse |
+| Input | Keyboard dipetakan ke tombol dan stik Xbox 360 | Keyboard dan mouse diteruskan langsung |
+| Mirroring HP | Opsional melalui scrcpy | Opsional melalui scrcpy |
+| Pintasan | F11 membuka atau menutup panduan tombol, F12 berhenti | F12 menghentikan sesi |
 
 ## Fitur
 
-- **Beranda**: Kartu `Lanjutkan` untuk game terakhir, status koneksi, serta daftar game dan mode.
-- **Profil Bawaan & Game Custom**: Tersedia **Naruto** dan **PES 2018** (dengan kombinasi tombol & makro), mode **Keyboard + Mouse Normal** (UHID), serta game custom.
-- **Kombinasi Multi-Tombol & Kolom Fungsi**: Tahan hingga 3 tombol untuk merekam (`Shift + K`), kombinasi menang atas tombol tunggal, serta label `Fungsi`.
-- **Koneksi USB & Wi-Fi**: USB sebagai default berlatensi rendah, atau Wi-Fi via USB (`5 GHz` disarankan).
-- **Overlay Panduan Bermain**: Selalu di atas tanpa mencuri fokus (`F11` tampil/sembunyi, `F12` berhenti).
-- **Tema, Bahasa & Gaya Label**: Tema Otomatis/Gelap/Terang, English & Bahasa Indonesia, label Xbox & PlayStation.
+- Pemetaan tombol kustom, kombinasi beberapa tombol, label fungsi, dan makro berwaktu pada profil yang mendukungnya.
+- Impor dan ekspor profil JSON. **Copy AI prompt** membantu membuat profil melalui chat.
+- Koneksi USB dan Wi-Fi melalui USB dengan mirroring layar opsional.
+- Overlay panduan tombol tanpa mencuri fokus melalui **F11** dan berhenti darurat melalui **F12**.
+- Bahasa Inggris dan Indonesia, label Xbox dan PlayStation, serta tema Auto, Dark, dan Light.
 
-## Cara Pemasangan (Windows)
+## Cara kerja
 
-1. Jalankan `PadKeyboard-Setup-<versi>.exe` sebagai Administrator.
-2. **Catatan SmartScreen / Antivirus**: Installer dan aplikasi ini belum memiliki tanda tangan digital (*code signing*), sehingga Windows Defender SmartScreen atau antivirus mungkin menampilkan peringatan "Unknown publisher". Pilih **More info** → **Run anyway** hanya jika Anda mengunduh dari rilis resmi atau mem-build sendiri.
-3. Installer otomatis memasang driver **ViGEmBus v1.22.0** jika belum terpasang di komputer Anda (restart Windows jika diminta).
-   - **Catatan soal ViGEmBus**: Proyek ViGEmBus sudah dihentikan pengembangannya (*retired/archived* di `nefarius/ViGEmBus`), namun versi 1.22.0 tetap berjalan stabil di Windows 10/11.
+1. PadKeyboard membaca keyboard laptop dan memetakan tombol ke gamepad virtual Xbox 360 melalui ViGEmBus.
+2. scrcpy meneruskan input kontroler ke HP Android melalui USB atau Wi-Fi.
+3. Game berjalan di HP. Pada mode Normal, scrcpy meneruskan input keyboard dan mouse secara langsung.
 
-## Cara Mengaktifkan USB Debugging di HP Android
+## Mulai cepat
 
-1. Buka **Pengaturan** → **Tentang ponsel** → ketuk **Nomor bentukan / Build number** 7 kali untuk membuka Opsi Pengembang.
-2. Buka **Pengaturan** → **Opsi pengembang** lalu aktifkan **USB debugging**.
-3. Sambungkan HP Android ke laptop lewat kabel USB (pilih mode **Transfer File / MTP** jika diminta) dan ketuk **Izinkan** pada popup otorisasi USB debugging.
+1. Pasang PadKeyboard dari Releases. Installer dapat memasang ViGEmBus bila diperlukan.
+2. Di Android, buka **Pengaturan → Tentang ponsel** dan ketuk **Nomor bentukan** tujuh kali. Aktifkan **USB debugging** di Opsi pengembang.
+3. Sambungkan HP lewat USB dan izinkan debugging. Buka PadKeyboard lalu pilih **Cek HP**.
+4. Pilih profil dan tekan **Start**. Gunakan **F11** untuk panduan tombol dan **F12** untuk berhenti.
 
-## Mulai Cepat & Cara Pakai
-
-1. Buka **PadKeyboard**, pilih profil game (atau klik **Start** di kartu **Lanjutkan**).
-2. Klik **Cek HP** untuk memastikan HP Android terdeteksi.
-3. Klik **Start**. Jendela akan mengecil otomatis agar tombol `Enter` (`START` di game) tidak menekan tombol antarmuka.
-4. Tekan **F11** untuk tampil/sembunyikan overlay, atau **F12** kapan saja untuk berhenti.
-
-### Catatan Koneksi Wi-Fi
-
-- Colok kabel USB sekali, ubah **Jenis koneksi** ke **Wi-Fi**, lalu klik **Aktifkan Wi-Fi (USB)**. Setelah aktif, kabel USB boleh dicabut.
-- Input lewat Wi-Fi bisa sedikit lebih lambat dari USB; disarankan memakai jaringan Wi-Fi **5 GHz** yang sama.
-- Jika HP Android restart, mode Wi-Fi perlu diaktifkan ulang sebentar lewat USB.
-
-## Cara Membuat Game Custom
-
-1. Klik **+ Game baru** di sidebar atau di halaman Beranda.
-2. Isi nama game unik (maksimal 30 karakter), pilih **Salin dari** game yang sudah ada atau **Kosong (atur sendiri dari awal)**, lalu pilih mode koneksi (**Hanya gamepad** sebagai default).
-3. Buka **Atur Tombol**, klik sel tombol keyboard, tahan hingga 3 tombol sekaligus lalu lepas untuk menyimpan (`Esc` batal; `F11`/`F12` dipakai aplikasi). Anda juga bisa mengisi kolom **Fungsi** agar tampil di overlay.
-4. Pengaturan pengguna dan profil custom disimpan di `%APPDATA%\PadKeyboard\config.json`.
+Untuk Wi-Fi, sambungkan USB terlebih dahulu, pilih **Wi-Fi**, lalu pilih
+**Aktifkan Wi-Fi (USB)**. Jaringan 5 GHz yang sama disarankan. Setelah HP
+dimulai ulang, aktifkan kembali debugging Wi-Fi melalui USB bila diperlukan.
 
 ## Impor dan bagikan profil
 
-Pilih **Impor profil** di Beranda atau dialog Game baru. Pilih berkas JSON
-atau tempel JSON, tinjau pemetaan dan konflik, lalu impor sebagai game custom.
-**Salin prompt AI** menyediakan prompt bahasa Inggris untuk membuat profil
-melalui chat. Gunakan **Ekspor profil** di menu Lainnya pada game custom untuk
-menyimpan JSON yang dapat dibagikan. Lihat [panduan format](docs/profile-format.md).
+Pilih **Impor profil** di Beranda atau dialog Game baru. Pilih berkas JSON atau
+tempel JSON, tinjau pemetaan dan konflik, lalu impor. Gunakan **Salin prompt AI**
+untuk membuat profil melalui chat dan **Ekspor profil** di menu Lainnya pada game
+custom untuk membagikannya. Lihat [panduan format](docs/profile-format.md) dan
+[contoh profil](examples/example-profile.json).
 
-## Cara Build dari Sumber
+## Tangkapan layar
 
-1. Jalankan `pip install -r requirements.txt`.
-2. Unduh biner vendor sesuai panduan di [vendor/README.md](vendor/README.md).
-3. Jalankan `.\build.ps1` dari folder utama repositori untuk menghasilkan `dist\PadKeyboard\PadKeyboard.exe` (mode windowed, onedir).
-4. Untuk membuat installer Windows, pasang **Inno Setup 7.1.1** (situs resmi: https://jrsoftware.org/isdl.php) lalu jalankan:
-   ```powershell
-   $ver = python -c "from app_info import APP_VERSION; print(APP_VERSION)"
-   iscc "/DAppVersion=$ver" installer\PadKeyboard.iss
-   ```
+<table>
+  <tr>
+    <td><img src="docs/screenshots/home-dark.png" alt="Beranda dengan tema gelap" width="420"><br>Beranda · Gelap</td>
+    <td><img src="docs/screenshots/home-light.png" alt="Beranda dengan tema terang" width="420"><br>Beranda · Terang</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/overlay.png" alt="Overlay panduan tombol keyboard saat bermain" width="420"><br>Overlay panduan tombol</td>
+    <td><img src="docs/screenshots/buttons.png" alt="Pengaturan pemetaan tombol" width="420"><br>Pemetaan tombol</td>
+  </tr>
+</table>
+
+## Build dari sumber
+
+1. Pasang dependensi Python dengan `pip install -r requirements.txt`.
+2. Ikuti [vendor/README.md](vendor/README.md) untuk menyiapkan berkas biner yang diperlukan.
+3. Jalankan `python main.py` dari folder utama repositori.
+4. Untuk membangun aplikasi Windows, jalankan `.\build.ps1` dari folder utama
+   repositori. Hasilnya berada di `dist\PadKeyboard\`.
 
 ## Lisensi
 
-Lisensi MIT — lihat [LICENSE](LICENSE) dan [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-
-Xbox, PlayStation, dan judul game adalah merek dagang pemiliknya masing-masing. PadKeyboard tidak berafiliasi dengan atau didukung oleh pihak tersebut.
+PadKeyboard tersedia dengan [Lisensi MIT](LICENSE). Lihat
+[lisensi pihak ketiga](THIRD_PARTY_LICENSES.md) untuk dependensi.
+Xbox, PlayStation, dan nama game adalah merek dagang milik masing-masing pemiliknya.

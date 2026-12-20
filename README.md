@@ -1,88 +1,110 @@
-# PadKeyboard
+<div align="center">
 
-PadKeyboard turns a Windows laptop keyboard into a virtual Xbox 360 gamepad for Android phone games over `scrcpy` (USB or Wi-Fi).
+[![English](https://img.shields.io/badge/ENGLISH-228047?style=for-the-badge)](README.md)
+[![Indonesia](https://img.shields.io/badge/INDONESIA-555555?style=for-the-badge)](README.id.md)
 
-## Download
+<h1>PadKeyboard</h1>
 
-Get releases from the [GitHub releases page](https://github.com/dreamspace-dev/PadKeyboard/releases). The unsigned installer may trigger SmartScreen. This version has only been tested on one Windows PC with one Android phone. Report issues through GitHub Issues and attach the log after checking it for personal information.
+<p>Turn your laptop keyboard into a virtual Xbox 360 gamepad for Android games.</p>
 
-## How it works
+[![License](https://img.shields.io/badge/License-MIT-228047)](https://github.com/dreamspace-dev/PadKeyboard)
+[![Latest Release](https://img.shields.io/github/v/release/dreamspace-dev/PadKeyboard?label=Latest%20Release)](https://github.com/dreamspace-dev/PadKeyboard)
+[![Platform](https://img.shields.io/badge/Platform-Windows-555555)](https://github.com/dreamspace-dev/PadKeyboard)
+[![Python](https://img.shields.io/badge/Python-3-3776AB)](https://github.com/dreamspace-dev/PadKeyboard)
+[![Download](https://img.shields.io/badge/Download-Releases-228047)](https://github.com/dreamspace-dev/PadKeyboard)
+[![Issues](https://img.shields.io/github/issues/dreamspace-dev/PadKeyboard)](https://github.com/dreamspace-dev/PadKeyboard)
 
-PadKeyboard reads your laptop keyboard input. ViGEmBus provides a virtual Xbox 360 gamepad from that input. scrcpy forwards the gamepad input to your Android phone.
+</div>
 
-## Screenshots
+## What you can install
 
-![Home in dark theme](docs/screenshots/home-dark.png)
+Get the Windows installer from [GitHub Releases](https://github.com/dreamspace-dev/PadKeyboard/releases).
+The installer is unsigned, so Windows SmartScreen may show an unknown publisher
+warning. This version has been tested on one Windows PC with one Android phone.
 
-![Home in light theme](docs/screenshots/home-light.png)
+Report problems in [GitHub Issues](https://github.com/dreamspace-dev/PadKeyboard/issues).
+Include `%APPDATA%\PadKeyboard\logs\padkeyboard.log` after checking it for personal information.
 
-![In-game key guide](docs/screenshots/overlay.png)
+## Why I Built This
 
-![Button mapping settings](docs/screenshots/buttons.png)
+Many games played on Android through ports, emulation, or PC game environments
+are designed around a console controller. PES, the Naruto: Ultimate Ninja Storm
+series, GTA V, and Minecraft Dungeons are examples of games where controller
+input can matter.
+
+I had an Android phone to run the games, no physical PlayStation or Xbox
+controller, and a laptop from the 2010s that could not comfortably run heavy
+Windows games. PadKeyboard lets that laptop's keyboard act as an Xbox 360
+gamepad through ViGEmBus and scrcpy while the phone runs the game.
+
+I have used it successfully with games in GameHub, including Assassin's Creed
+and Call of Duty. Compatibility can vary by game and setup.
+
+## Modes
+
+| | Virtual Gamepad Mode | Keyboard + Mouse Normal Mode |
+| --- | --- | --- |
+| Best for | Games with controller support | Apps and games with keyboard and mouse input |
+| Input | Keyboard mapped to Xbox 360 buttons and sticks | Keyboard and mouse forwarded directly |
+| Phone mirroring | Optional scrcpy screen mirroring | Optional scrcpy screen mirroring |
+| Shortcuts | F11 toggles the key guide, F12 stops | F12 stops the session |
 
 ## Features
 
-- **Home dashboard**: Quick `Continue` card for your last game, connection status, and game/mode cards.
-- **Built-in & Custom Game Profiles**: Includes **Naruto** and **PES 2018** (with multi-button combos and timed macros), **Keyboard + Mouse Normal** (UHID mode), and custom profiles.
-- **Multi-key Combinations & Function Labels**: Hold up to 3 keys to bind (`Shift + K`), with combo priority over single keys and custom `Function` labels.
-- **USB & Wi-Fi Connection**: Low-latency USB by default, or USB-assisted Wi-Fi (`5 GHz` recommended).
-- **In-Game Key Guide Overlay**: Always-on-top, non-activating overlay (`F11` to show/hide, `F12` to stop).
-- **Themes, Languages & Label Styles**: Auto/Dark/Light themes, English & Bahasa Indonesia, Xbox & PlayStation button labels.
+- Custom button mappings, multi-key combinations, function labels, and timed macros in supported profiles.
+- Import and export JSON profiles. **Copy AI prompt** helps create a profile in chat.
+- USB and USB-assisted Wi-Fi connections with optional screen mirroring.
+- A non-activating in-game key guide with **F11** and an emergency stop with **F12**.
+- English and Indonesian, Xbox and PlayStation labels, and Auto, Dark, and Light themes.
 
-## Installation (Windows)
+## How it works
 
-1. Run `PadKeyboard-Setup-<version>.exe` as Administrator.
-2. **SmartScreen / Antivirus Notice**: The installer and executable are not digitally code-signed, so Windows Defender SmartScreen or antivirus software may show an "Unknown publisher" warning. Click **More info** → **Run anyway** only if you downloaded it from the official release or built it yourself.
-3. The installer automatically installs **ViGEmBus v1.22.0** if it is not already present on your PC (restart Windows if prompted).
-   - **Note on ViGEmBus**: ViGEmBus has been retired/archived upstream (`nefarius/ViGEmBus`) and is no longer actively developed, though v1.22.0 remains stable on Windows 10/11.
+1. PadKeyboard reads the laptop keyboard and maps keys to a virtual Xbox 360 gamepad through ViGEmBus.
+2. scrcpy forwards controller input to the Android phone over USB or Wi-Fi.
+3. The game runs on the phone. In Normal mode, scrcpy forwards keyboard and mouse input directly.
 
-## Enabling USB Debugging on Android
+## Quick start
 
-1. Open **Settings** → **About phone** → tap **Build number** 7 times to unlock Developer Options.
-2. Open **Settings** → **Developer options** and enable **USB debugging**.
-3. Connect your Android phone to the PC via USB cable (select **File Transfer / MTP** mode if prompted) and tap **Allow** on the "Allow USB debugging?" dialog.
+1. Install PadKeyboard from Releases. The installer can install ViGEmBus if needed.
+2. On Android, open **Settings → About phone** and tap **Build number** seven times. Enable **USB debugging** in Developer options.
+3. Connect the phone by USB and approve the debugging prompt. Open PadKeyboard and select **Check Phone**.
+4. Select a profile and press **Start**. Use **F11** for the key guide and **F12** to stop.
 
-## Quick Start & Usage
-
-1. Open **PadKeyboard**, select a game profile (or click **Start** on the **Continue** card).
-2. Click **Check Phone** (or **Check device**) to confirm your Android phone is detected.
-3. Click **Start**. The window minimizes automatically so `Enter` (`START` in-game) does not click UI buttons.
-4. Press **F11** to show/hide the key guide overlay, or **F12** anytime to stop.
-
-### Wireless (Wi-Fi) Notes
-
-- Plug in USB once, switch **Connection type** to **Wi-Fi**, and click **Enable Wi-Fi (USB)**. Once active, you may unplug the USB cable.
-- Wi-Fi input can be slightly slower than USB; a shared **5 GHz** Wi-Fi network is recommended.
-- If your Android phone restarts, Wi-Fi debugging resets and needs to be re-enabled briefly via USB.
-
-## Creating Custom Game Profiles
-
-1. Click **+ New game** in the sidebar or on the Home page.
-2. Enter a unique game name (up to 30 characters), choose **Copy from** an existing game or **Empty (set up from scratch)**, and select the connection mode (**Gamepad only** is default).
-3. Click **Map Buttons**, click a keycap cell, hold up to 3 keys, and release to bind (`Esc` cancels; `F11`/`F12` are reserved). Optionally fill the **Function** column for the overlay.
-4. User settings and custom profiles are stored in `%APPDATA%\PadKeyboard\config.json`.
+For Wi-Fi, connect by USB first, select **Wi-Fi**, then choose **Enable Wi-Fi (USB)**.
+A shared 5 GHz network is recommended. After a phone restart, enable Wi-Fi
+debugging again over USB if needed.
 
 ## Import and share profiles
 
 Choose **Import profile** on Home or in the New game dialog. Select a JSON file
-or paste JSON, review the mappings and conflicts, then import it as a custom
-game. **Copy AI prompt** gives you a ready-to-use English prompt for creating
-a profile in chat. Use **Export profile** in a custom game's More menu to
-save a JSON file for sharing. See the [format guide](docs/profile-format.md).
+or paste JSON, review the mappings and conflicts, then import. Use **Copy AI
+prompt** to create a profile in chat and **Export profile** from a custom game's
+More menu to share it. See the [format guide](docs/profile-format.md) and
+[example profile](examples/example-profile.json).
+
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/home-dark.png" alt="Home dashboard in Dark theme" width="420"><br>Home · Dark</td>
+    <td><img src="docs/screenshots/home-light.png" alt="Home dashboard in Light theme" width="420"><br>Home · Light</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/overlay.png" alt="In-game overlay showing keyboard bindings" width="420"><br>Key guide overlay</td>
+    <td><img src="docs/screenshots/buttons.png" alt="Button mapping settings" width="420"><br>Button mapping</td>
+  </tr>
+</table>
 
 ## Building from Source
 
-1. Run `pip install -r requirements.txt`.
-2. Download the required vendor binaries as described in [vendor/README.md](vendor/README.md).
-3. Run `.\build.ps1` from the repository root to produce `dist\PadKeyboard\PadKeyboard.exe` (windowed, onedir).
-4. To build the Windows installer, install **Inno Setup 7.1.1** (official site: https://jrsoftware.org/isdl.php) and run:
-   ```powershell
-   $ver = python -c "from app_info import APP_VERSION; print(APP_VERSION)"
-   iscc "/DAppVersion=$ver" installer\PadKeyboard.iss
-   ```
+1. Install the Python dependencies with `pip install -r requirements.txt`.
+2. Follow [vendor/README.md](vendor/README.md) to prepare the required binaries.
+3. Run `python main.py` from the repository root.
+4. To build the Windows application, run `.\build.ps1` from the repository root.
+   The output is in `dist\PadKeyboard\`.
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-
-Xbox, PlayStation, and game titles are trademarks of their respective owners. PadKeyboard is not affiliated with or endorsed by them.
+PadKeyboard is available under the [MIT License](LICENSE). See
+[third-party licenses](THIRD_PARTY_LICENSES.md) for dependency notices.
+Xbox, PlayStation, and game titles are trademarks of their respective owners.
