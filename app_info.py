@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 APP_NAME = "PadKeyboard"
-APP_VERSION = "0.9.0"
+APP_VERSION = "0.10.0"
 APP_AUTHOR = "dreamspace-dev"
 APP_YEAR = "2026"
 APP_LICENSE = "MIT"

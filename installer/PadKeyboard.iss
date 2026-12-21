@@ -9,6 +9,7 @@
 AppId={{8D6D8C2B-4E91-4B2C-9E3A-1D7F0C84A910}
 AppName=PadKeyboard
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
 AppPublisher=dreamspace-dev
 AppPublisherURL=https://github.com/dreamspace-dev
 AppSupportURL=https://github.com/dreamspace-dev/PadKeyboard/issues
