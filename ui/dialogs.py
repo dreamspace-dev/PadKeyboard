@@ -362,7 +362,7 @@ class ConfirmDialog(ctk.CTkToplevel):
 class AddComboDialog(ctk.CTkToplevel):
     """Dialog to add a multi-button combo to a custom game."""
 
-    COMBO_BUTTONS = ("A", "B", "X", "Y", "LB", "RB", "LT", "RT")
+    COMBO_BUTTONS = ("A", "B", "X", "Y", "LB", "RB", "LT", "RT", "LS", "RS")
 
     def __init__(
         self,

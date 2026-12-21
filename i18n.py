@@ -787,11 +787,16 @@ TRANSLATIONS["en"].update({
     "profile.invalid_buttons": "expected at least two distinct gamepad button names",
     "profile.read_error": "could not read the file",
     "profile.write_error": "could not save the file",
-    "profile.unsupported_export": "version 1 cannot export this mode or profiles with macros",
+    "profile.unsupported_export": "this mode cannot be exported as a gamepad profile",
+    "profile.macro_steps": "expected between 1 and {max} steps",
+    "profile.macro_duration": "expected a duration from {min} to {max} seconds",
+    "profile.macro_buttons": "expected distinct gamepad button names, or an empty list for a pause",
+    "profile.macro_summary": "Macros: {count}",
     "profile.ai_prompt": """Create a PadKeyboard game profile. Ask me which game and which keys I want, then output ONLY the JSON.
-Use format "padkeyboard-profile" and format_version 1. Required fields are format, format_version, name (max 30 characters), connection (gamepad_only or standard). Optional fields are description (max 200), buttons, left_stick, right_stick, combos and labels.
+Use format "padkeyboard-profile" and format_version 1. Required fields are format, format_version, name (max 30 characters), connection (gamepad_only or standard). Optional fields are description (max 200), buttons, left_stick, right_stick, combos, labels and macros.
 Buttons map gamepad names to lists of keyboard bindings. Stick directions up, down, left and right use the same lists. A binding can combine up to 3 keys with +, such as shift+k. Avoid F11 and F12. Examples of keyboard keys are k, space, ctrl, shift, alt and up.
-Gamepad names are {buttons}. Each combo has key, buttons (a list of at least two gamepad names), and an optional label (max 24). Labels map gamepad names or left_stick and right_stick to text of at most 24 characters. Do not add other fields, macros or raw command arguments.
+Gamepad names are {buttons}. LS and RS click the left and right sticks. Each combo has key, buttons (a list of at least two gamepad names), and an optional label (max 24). Labels map gamepad names or left_stick and right_stick to text of at most 24 characters.
+Macros are optional. Each macro has key (a keyboard binding), an optional label (max 24), and steps. Each step has duration in seconds (0.01 to 5.0) and buttons (a list of distinct gamepad names, or [] for a pause). Use at most 16 macros and 32 steps per macro. Do not add other fields or raw command arguments.
 Example
 {example}""",
 })
@@ -830,9 +835,21 @@ TRANSLATIONS["id"].update({
     "profile.invalid_buttons": "gunakan minimal dua nama tombol gamepad yang berbeda",
     "profile.read_error": "berkas tidak dapat dibaca",
     "profile.write_error": "berkas tidak dapat disimpan",
-    "profile.unsupported_export": "versi 1 tidak dapat mengekspor mode ini atau profil dengan makro",
+    "profile.unsupported_export": "mode ini tidak dapat diekspor sebagai profil gamepad",
+    "profile.macro_steps": "gunakan 1 sampai {max} langkah",
+    "profile.macro_duration": "durasi harus antara {min} dan {max} detik",
+    "profile.macro_buttons": "gunakan nama tombol gamepad yang berbeda, atau daftar kosong untuk jeda",
+    "profile.macro_summary": "Makro: {count}",
     "profile.ai_prompt": TRANSLATIONS["en"]["profile.ai_prompt"],
 })
+
+for language, left, right in (("en", "Left stick click", "Right stick click"),
+                              ("id", "Klik stik kiri", "Klik stik kanan")):
+    table = TRANSLATIONS[language]
+    table.update({"btn.xbox.LS": "LS", "btn.xbox.RS": "RS",
+                  "btn.ps.LS": "L3", "btn.ps.RS": "R3",
+                  "row.xbox.LS": f"LS ({left})", "row.xbox.RS": f"RS ({right})",
+                  "row.ps.LS": f"L3 ({left})", "row.ps.RS": f"R3 ({right})"})
 
 
 def set_language(lang: str) -> str:

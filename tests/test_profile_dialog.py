@@ -52,11 +52,22 @@ class ProfileDialogTests(unittest.TestCase):
         set_language("id")
         prompt = ai_prompt()
         self.assertIn("Ask me which game and which keys I want", prompt)
+        self.assertIn("LS and RS", prompt)
+        self.assertIn("steps", prompt)
         example = json.loads(prompt[prompt.index("{"):])
         self.assertEqual(parse_profile(json.dumps(example))["name"], "Example Game")
         with patch.object(self.dialog, "clipboard_clear"), patch.object(self.dialog, "clipboard_append") as append:
             self.dialog._copy()
             append.assert_called_once_with(prompt)
+
+    def test_review_shows_macro_count(self):
+        data = {"format": "padkeyboard-profile", "format_version": 1, "name": "Example",
+                "connection": "gamepad_only",
+                "macros": [{"key": "m", "steps": [{"duration": 0.1, "buttons": ["LS"]}]}]}
+        self.dialog._review(parse_profile(json.dumps(data)))
+        labels = [child.cget("text") for child in self.dialog.body.winfo_children()
+                  if isinstance(child, ctk.CTkLabel)]
+        self.assertIn("Macros: 1", labels)
 
 
 if __name__ == "__main__":

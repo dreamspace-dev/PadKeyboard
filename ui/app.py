@@ -1191,6 +1191,8 @@ class PadKeyboardApp(ctk.CTk):
             add_item(t("action.delete"), self._delete_current_game, danger=True)
         else:
             add_item(t("action.duplicate"), self._duplicate_current_game)
+            if self.cfg.get_profile(self.selected_profile_id).get("mode") == "gamepad":
+                add_item(t("profile.export"), self._export_current_profile)
             add_item(t("action.reset"), self._reset_current_game)
 
         menu.update_idletasks()

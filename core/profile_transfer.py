@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -19,12 +20,16 @@ FORMAT = "padkeyboard-profile"
 FORMAT_VERSION = 1
 MAX_BYTES = 64 * 1024
 MAX_DEPTH = 6
-MAX_ITEMS = 512
+MAX_ITEMS = 2048
 MAX_BINDINGS = 32
+MAX_MACROS = 16
+MAX_MACRO_STEPS = 32
+MIN_STEP_DURATION = 0.01
+MAX_STEP_DURATION = 5.0
 DIRECTIONS = ("up", "down", "left", "right")
 LABEL_TARGETS = (*STANDARD_BUTTONS, "left_stick", "right_stick")
 FIELDS = frozenset(("format", "format_version", "name", "description", "connection",
-                    "buttons", "left_stick", "right_stick", "combos", "labels"))
+                    "buttons", "left_stick", "right_stick", "combos", "labels", "macros"))
 
 
 class ProfileError(ConfigError):
@@ -66,6 +71,38 @@ def _binding(value: Any, path: str) -> str:
         except (ValueError, KeyError, OSError):
             _fail(path, t("profile.unknown_key", key=part))
     return canonicalize_key_expr("+".join(parts))
+
+
+def _macros(value: Any) -> list[dict[str, Any]]:
+    if not isinstance(value, list) or len(value) > MAX_MACROS:
+        _fail("macros", t("profile.expected_list", max=MAX_MACROS))
+    result = []
+    for index, macro in enumerate(value):
+        path = f"macros[{index}]"
+        macro = _object(macro, path, ("key", "label", "steps"))
+        item = {"key": _binding(macro.get("key"), f"{path}.key")}
+        if "label" in macro:
+            item["label"] = _text(macro["label"], f"{path}.label", 24)
+        steps = macro.get("steps")
+        if not isinstance(steps, list) or not 1 <= len(steps) <= MAX_MACRO_STEPS:
+            _fail(f"{path}.steps", t("profile.macro_steps", max=MAX_MACRO_STEPS))
+        item["steps"] = []
+        for step_index, step in enumerate(steps):
+            step_path = f"{path}.steps[{step_index}]"
+            step = _object(step, step_path, ("duration", "buttons"))
+            duration = step.get("duration")
+            if (type(duration) not in (int, float) or not MIN_STEP_DURATION <= duration <= MAX_STEP_DURATION
+                    or not math.isfinite(duration)):
+                _fail(f"{step_path}.duration", t("profile.macro_duration",
+                      min=MIN_STEP_DURATION, max=MAX_STEP_DURATION))
+            buttons = step.get("buttons")
+            if (not isinstance(buttons, list) or len(buttons) > len(STANDARD_BUTTONS)
+                    or any(not isinstance(b, str) or b not in STANDARD_BUTTONS for b in buttons)
+                    or len(set(buttons)) != len(buttons)):
+                _fail(f"{step_path}.buttons", t("profile.macro_buttons"))
+            item["steps"].append({"duration": duration, "buttons": list(buttons)})
+        result.append(item)
+    return result
 
 
 def _check_tree(root: Any) -> None:
@@ -140,6 +177,7 @@ def parse_profile(text: str) -> dict[str, Any]:
         profile["combos"].append(item)
     labels = _object(data.get("labels", {}), "labels", LABEL_TARGETS)
     profile["labels"] = {key: _text(value, f"labels.{key}", 24) for key, value in labels.items()}
+    profile["macros"] = _macros(data.get("macros", []))
     return profile
 
 
@@ -158,8 +196,8 @@ def read_profile_file(path: str | Path) -> dict[str, Any]:
 
 
 def export_profile(profile: dict[str, Any]) -> str:
-    """Serialize only portable fields. Version 1 cannot represent macros."""
-    if profile.get("mode") != "gamepad" or profile.get("macros"):
+    """Serialize only portable fields, including timed macro steps."""
+    if profile.get("mode") != "gamepad":
         _fail("$", t("profile.unsupported_export"))
     args = profile.get("scrcpy_args")
     connection = next((key for key, value in CONNECTION_MODES.items() if value == args), None)
@@ -174,6 +212,10 @@ def export_profile(profile: dict[str, Any]) -> str:
     for combo in data["combos"]:
         if str(combo.get("label", "")).startswith("@label."):
             combo["label"] = resolve_label(combo["label"])[:24]
+    data["macros"] = copy.deepcopy(profile.get("macros", []))
+    for macro in data["macros"]:
+        if str(macro.get("label", "")).startswith("@label."):
+            macro["label"] = resolve_label(macro["label"])[:24]
     data["labels"] = {key: resolve_label(value)[:24] if value.startswith("@label.") else value
                       for key, value in profile.get("labels", {}).items()}
     text = json.dumps(data, ensure_ascii=False, indent=2)

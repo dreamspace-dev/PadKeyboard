@@ -153,6 +153,39 @@ class TestConfigAndEngine(unittest.TestCase):
         self.assertEqual(pad.lx, 1.0)
         self.assertEqual(pad.ly, 0.0)
 
+    def test_stick_clicks_in_bindings_combos_and_macros(self) -> None:
+        held: set[str] = set()
+        now = [0.0]
+        pad = FakePad()
+        engine = GamepadEngine(is_pressed_fn=lambda k: k in held,
+                               gamepad_factory=lambda: pad, clock_fn=lambda: now[0])
+        engine._ensure_pad()
+        engine.set_profile({
+            "mode": "gamepad", "buttons": {"LS": ["c"], "RS": ["v"]},
+            "combos": [{"key": "u", "buttons": ["LS", "RS"]}],
+            "macros": [{"key": "m", "steps": [
+                {"duration": 0.1, "buttons": ["LS"]},
+                {"duration": 0.1, "buttons": ["RS"]},
+            ]}],
+        })
+        for key, expected in (("c", {"LS"}), ("v", {"RS"}), ("u", {"LS", "RS"})):
+            held.clear()
+            held.add(key)
+            engine.step()
+            self.assertEqual(pad.pressed, {XUSB_MAP[name] for name in expected})
+        held.clear()
+        held.add("m")
+        engine.step()
+        self.assertEqual(pad.pressed, {XUSB_MAP["LS"]})
+        held.clear()
+        now[0] = 0.11
+        engine.step()
+        self.assertEqual(pad.pressed, {XUSB_MAP["RS"]})
+        now[0] = 0.22
+        engine.step()
+        self.assertEqual(pad.pressed, set())
+        engine.stop()
+
     def test_pes2018_combos_and_macro(self) -> None:
         held: set[str] = set()
         now = [0.0]

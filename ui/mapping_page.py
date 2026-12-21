@@ -206,7 +206,9 @@ class MappingPage(ctk.CTkFrame):
         self._refresh_banners()
 
         # 1. Buttons & D-pad
-        buttons = profile.get("buttons", {})
+        buttons = dict(profile.get("buttons", {}))
+        for button in ("LS", "RS"):
+            buttons.setdefault(button, [])
         if buttons:
             self._add_section_header(t("map.sec_buttons"))
             for btn_name, keys in buttons.items():
@@ -294,7 +296,7 @@ class MappingPage(ctk.CTkFrame):
 
         # 5. Macros (read-only)
         macros = profile.get("macros", [])
-        if macros and not is_custom:
+        if macros:
             self._add_section_header(t("map.sec_macros"))
             for macro in macros:
                 steps_desc = " -> ".join(

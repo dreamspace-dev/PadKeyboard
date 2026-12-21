@@ -65,11 +65,57 @@ class ProfileTransferTests(unittest.TestCase):
                 parse_profile(text)
 
     def test_unknown_and_raw_fields(self):
-        for changes in ({"extra": 1}, {"scrcpy_args": ["--anything"]}, {"macros": []},
+        for changes in ({"extra": 1}, {"scrcpy_args": ["--anything"]}, {"macros": {}},
                         {"connection": "--anything"}, {"buttons": {"NO_BUTTON": ["k"]}},
                         {"left_stick": {"sideways": []}}, {"labels": {"other": "x"}}):
             with self.subTest(changes=changes), self.assertRaises(ProfileError):
                 self.parse(**changes)
+
+    def test_stick_clicks_and_macros_round_trip(self):
+        macros = [{"key": "shift+m", "label": "Sequence", "steps": [
+            {"duration": 0.01, "buttons": ["LS", "RS"]},
+            {"duration": 0.2, "buttons": []},
+            {"duration": 5.0, "buttons": ["A", "RS"]},
+        ]}]
+        profile = self.parse(buttons={"LS": ["c"], "RS": ["v"]},
+                             combos=[{"key": "u", "buttons": ["LS", "RS"]}],
+                             labels={"LS": "Left click", "RS": "Right click"}, macros=macros)
+        self.assertEqual(profile["buttons"]["LS"], ["c"])
+        self.assertEqual(profile["combos"][0]["buttons"], ["LS", "RS"])
+        self.assertEqual(profile["labels"]["RS"], "Right click")
+        self.assertEqual(profile["macros"], macros)
+        pid = import_profile(self.cfg, profile, profile["name"])
+        self.assertEqual(parse_profile(export_profile(self.cfg.get_profile(pid))), profile)
+
+    def test_invalid_macros_report_location(self):
+        good_step = {"duration": 0.1, "buttons": ["LS"]}
+        for duration in (0, 0.009, 5.01, -1, True, "0.1", None, float("nan"), float("inf")):
+            with self.subTest(duration=duration), self.assertRaisesRegex(ProfileError, r"macros\[0\].steps\[0\].duration"):
+                self.parse(macros=[{"key": "m", "steps": [dict(good_step, duration=duration)]}])
+        for key in ("f11", "f12", "shift+f12", "notakey"):
+            with self.subTest(key=key), self.assertRaisesRegex(ProfileError, r"macros\[0\].key"):
+                self.parse(macros=[{"key": key, "steps": [good_step]}])
+        for buttons in (["UNKNOWN"], ["LS", "LS"], [1], "LS"):
+            with self.subTest(buttons=buttons), self.assertRaisesRegex(ProfileError, r"macros\[0\].steps\[0\].buttons"):
+                self.parse(macros=[{"key": "m", "steps": [dict(good_step, buttons=buttons)]}])
+        for macros in ([{"key": "m", "steps": []}],
+                       [{"key": "m", "steps": [good_step] * 33}],
+                       [{"key": "m", "steps": [good_step]}] * 17,
+                       [{"key": "m", "steps": [dict(good_step, args=["raw"])]}]):
+            with self.subTest(macros=macros), self.assertRaises(ProfileError):
+                self.parse(macros=macros)
+
+    def test_legacy_v1_without_macros(self):
+        profile = self.parse()
+        self.assertEqual(profile["macros"], [])
+        self.assertEqual(profile["buttons"]["LS"], [])
+        self.assertEqual(parse_profile(export_profile(profile)), profile)
+
+    def test_builtin_macros_export(self):
+        builtin = self.cfg.get_profile("pes2018")
+        exported = parse_profile(export_profile(builtin))
+        self.assertEqual(len(exported["macros"]), len(builtin["macros"]))
+        self.assertEqual(exported["macros"][0]["steps"], builtin["macros"][0]["steps"])
 
     def test_invalid_and_reserved_keys(self):
         for key in ("ctlr", "f11", "f12", "shift+f12", "a+b+c+d", "shift++k", ""):

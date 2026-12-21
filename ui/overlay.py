@@ -73,7 +73,7 @@ def build_overlay_sections(
 
     # 3. Bumpers & Triggers + Menu
     shoulder_rows: list[tuple[str, str]] = []
-    for btn in ("LB", "RB", "LT", "RT", "START", "BACK"):
+    for btn in ("LB", "RB", "LT", "RT", "LS", "RS", "START", "BACK"):
         keys = normalize_keys(buttons.get(btn))
         if keys:
             key_txt = ", ".join(format_key_display(k) for k in keys)

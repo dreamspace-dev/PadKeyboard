@@ -17,10 +17,14 @@ from ui.dialogs import _fit_and_center_modal
 
 def ai_prompt() -> str:
     example = {"format": "padkeyboard-profile", "format_version": 1, "name": "Example Game",
-               "connection": "gamepad_only", "buttons": {"A": ["k"], "B": ["shift+j"]},
+               "connection": "gamepad_only", "buttons": {"A": ["k"], "B": ["shift+j"], "LS": ["c"], "RS": ["v"]},
                "left_stick": {"up": ["w"], "down": ["s"], "left": ["a"], "right": ["d"]},
                "right_stick": {}, "combos": [{"key": "u", "buttons": ["LB", "Y"], "label": "Action"}],
-               "labels": {"A": "Jump"}}
+               "labels": {"A": "Jump", "LS": "Sprint"},
+               "macros": [{"key": "m", "label": "Sequence", "steps": [
+                   {"duration": 0.12, "buttons": ["A", "LS"]},
+                   {"duration": 0.2, "buttons": []},
+                   {"duration": 0.12, "buttons": ["RS"]}]}]}
     return TRANSLATIONS["en"]["profile.ai_prompt"].format(
         buttons=", ".join(STANDARD_BUTTONS), example=json.dumps(example, indent=2))
 
@@ -105,6 +109,8 @@ class ImportProfileDialog(ctk.CTkToplevel):
         self.name.pack(fill="x", pady=(0, SPACE_1))
         self.name.insert(0, suggested_name(profile["name"], self.cfg._existing_names()))
         self._label(t("profile.summary", count=count_mapped_keys(profile)))
+        if profile.get("macros"):
+            self._label(t("profile.macro_summary", count=len(profile["macros"])))
         conflicts = self.cfg.find_conflicts(profile)
         if conflicts:
             self._label(t("profile.conflicts"), "body_bold", "warning")

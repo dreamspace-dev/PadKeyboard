@@ -32,6 +32,8 @@ STANDARD_BUTTONS = (
     "RB",
     "LT",
     "RT",
+    "LS",
+    "RS",
     "START",
     "BACK",
     "DPAD_UP",
